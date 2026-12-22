@@ -1,0 +1,105 @@
+/*@!Encoding:936*/
+// Local panel animation only. No output() or writes to vehicle inputs.
+variables
+{
+  msTimer bvTimer;
+  int bvTick;
+}
+
+void bvRefresh()
+{
+  int turnCode;
+  int lit;
+  int beamCode;
+  int phase;
+  int bladeIndex;
+  int wiperCode;
+  @sysvar::BodyView::DoorCount = @sysvar::testNS::SeenFL + @sysvar::testNS::SeenFR + @sysvar::testNS::SeenRL + @sysvar::testNS::SeenRR;
+  if (!@sysvar::testNS::ContactsValid) @sysvar::BodyView::DoorSummary = 0;
+  else if (@sysvar::testNS::DoorAjarWarning) @sysvar::BodyView::DoorSummary = 1;
+  else if (@sysvar::testNS::LockInhibit) @sysvar::BodyView::DoorSummary = 2;
+  else @sysvar::BodyView::DoorSummary = 3;
+  @sysvar::BodyView::LeftFront = @sysvar::testNS::SeenFL + 2 * @sysvar::BodyView::MirrorL;
+  @sysvar::BodyView::RightFront = @sysvar::testNS::SeenFR + 2 * @sysvar::BodyView::MirrorR;
+  @sysvar::BodyView::MirrorState = @sysvar::BodyView::MirrorL + 2 * @sysvar::BodyView::MirrorR;
+  @sysvar::BodyView::WindowTile = @sysvar::testNS::WindowState + 16 * @sysvar::testNS::PinchResponse;
+  beamCode = @sysvar::BodyView::Low + 2 * @sysvar::BodyView::High;
+  if (beamCode > 2) beamCode = 2;
+  turnCode = @sysvar::BodyView::Left + 2 * @sysvar::BodyView::Right;
+  if (@sysvar::BodyView::Hazard) turnCode = 3;
+  lit = 0;
+  if ((bvTick % 10) < 5) lit = turnCode;
+  @sysvar::BodyView::Beam = beamCode;
+  @sysvar::BodyView::Blink = turnCode;
+  @sysvar::BodyView::Nose = beamCode + 3 * lit;
+  @sysvar::BodyView::TailTile = @sysvar::testNS::SeenTailgate + 2 * lit;
+
+  phase = bvTick % 10;
+  if (phase > 5) phase = 10 - phase;
+  bladeIndex = 1 + phase;
+  wiperCode = @sysvar::BodyView::Front + 2 * @sysvar::BodyView::Back;
+  if (@sysvar::BodyView::Wash) wiperCode = 4;
+  @sysvar::BodyView::WiperState = wiperCode;
+  if (@sysvar::BodyView::Front || @sysvar::BodyView::Wash) @sysvar::BodyView::Blade = bladeIndex;
+  else @sysvar::BodyView::Blade = 0;
+  if (@sysvar::BodyView::Back) @sysvar::BodyView::RearBlade = bladeIndex;
+  else @sysvar::BodyView::RearBlade = 0;
+}
+
+void startBodyView()
+{
+  bvTick = 0;
+  bvRefresh();
+  setTimer(bvTimer,100);
+}
+
+on timer bvTimer
+{
+  bvTick = (bvTick + 1) % 10;
+  bvRefresh();
+  setTimer(bvTimer,100);
+}
+
+on sysvar sysvar::BodyView::Low
+{
+  if (!@sysvar::BodyView::Low) return;
+  @sysvar::BodyView::High = 0;
+  bvTick = 0;
+  bvRefresh();
+}
+
+on sysvar sysvar::BodyView::High
+{
+  if (!@sysvar::BodyView::High) return;
+  @sysvar::BodyView::Low = 0;
+  bvTick = 0;
+  bvRefresh();
+}
+
+on sysvar sysvar::BodyView::Left
+{
+  if (!@sysvar::BodyView::Left) return;
+  @sysvar::BodyView::Right = 0;
+  @sysvar::BodyView::Hazard = 0;
+  bvTick = 0;
+  bvRefresh();
+}
+
+on sysvar sysvar::BodyView::Right
+{
+  if (!@sysvar::BodyView::Right) return;
+  @sysvar::BodyView::Left = 0;
+  @sysvar::BodyView::Hazard = 0;
+  bvTick = 0;
+  bvRefresh();
+}
+
+on sysvar sysvar::BodyView::Hazard
+{
+  if (!@sysvar::BodyView::Hazard) return;
+  @sysvar::BodyView::Left = 0;
+  @sysvar::BodyView::Right = 0;
+  bvTick = 0;
+  bvRefresh();
+}
+

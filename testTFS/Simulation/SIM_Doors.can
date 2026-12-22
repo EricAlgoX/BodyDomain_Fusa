@@ -1,0 +1,205 @@
+/*@!Encoding:936*/
+// CAN2 simulated DUT. Only bus frames drive its decisions.
+variables
+{
+  byte WindowState = 0;
+  byte IgnitionState;
+  msTimer engineWatchdog;
+  int engineLost;
+  int validFrames;
+  int prevSpeed = -1;
+  int prevIgn = -1;
+  int prevLock = -1;
+  
+  message DoorFeedback contactsReport;
+  msTimer contactsWatch;
+  byte doorBits;
+  byte roadSpeed;
+  int contactValid;
+  int contactLost;
+  int contactRecovery;
+  int lastReport = -1;
+  message LockingState LockingStat;
+  message WindowState WindowStat;
+}
+
+// Simulation policy: no fresh EngineStatus for 300 ms invalidates ignition.
+// Resume only after three consecutive valid 100 ms frames.
+void publishContacts(int forceSend)
+{
+  int inhibited;
+  int warn;
+  if (@sysvar::testMode::SimMode != 0) return;
+  inhibited = !contactValid || doorBits != 0;
+  warn = contactValid && doorBits != 0 && IgnitionState && roadSpeed > 0;
+  contactsReport.CAN = 2;
+  contactsReport.byte(0) = doorBits;
+  contactsReport.ContactsValid = contactValid;
+  contactsReport.LockInhibit = inhibited;
+  contactsReport.DoorAjarWarning = warn;
+  if (forceSend || lastReport != contactsReport.byte(0))
+  {
+    lastReport = contactsReport.byte(0);
+    output(contactsReport);
+  }
+}
+
+void resetWatchdog()
+{
+  cancelTimer(engineWatchdog);
+  cancelTimer(contactsWatch);
+  contactValid = 0;
+  contactRecovery = 0;
+  contactLost = 0;
+  doorBits = 0;
+  roadSpeed = 0;
+  lastReport = -1;
+  if (@sysvar::testMode::SimMode == 0) setTimer(contactsWatch,300);
+  engineLost = 0;
+  validFrames = 0;
+  IgnitionState = 0;
+  @sysvar::testFI::EngineTimeout = 0;
+  @sysvar::testFI::RecoveryFrames = 0;
+  if (@sysvar::testMode::SimMode == 0) setTimer(engineWatchdog, 300);
+}
+
+on start
+{
+  LockingStat.CAN = 2;
+  WindowStat.CAN = 2;
+  resetWatchdog();
+}
+
+on sysvar sysvar::testMode::SimMode
+{
+  resetWatchdog();
+}
+
+on timer engineWatchdog
+{
+  if (@sysvar::testMode::SimMode != 0) return;
+  engineLost = 1;
+  validFrames = 0;
+  IgnitionState = 0;
+  @sysvar::testFI::EngineTimeout = 1;
+  @sysvar::testFI::RecoveryFrames = 0;
+  publishContacts(0);
+  write("Doors TIMEOUT: EngineStatus absent for 300 ms");
+}
+
+on message EngineStatus
+{
+  if (this.CAN != 2 || this.dir != rx) return;
+  if (@sysvar::testMode::SimMode == 1) return;   // 新增
+  if (this.dlc != 2 || this.Velocity > 200)
+  {
+    validFrames = 0;
+    @sysvar::testFI::RecoveryFrames = 0;
+    return;
+  }
+  cancelTimer(engineWatchdog);
+  setTimer(engineWatchdog, 300);
+  if (engineLost)
+  {
+    validFrames++;
+    @sysvar::testFI::RecoveryFrames = validFrames;
+    write("Doors recovery: %d/3", validFrames);
+    if (validFrames < 3) return;
+    engineLost = 0;
+    @sysvar::testFI::EngineTimeout = 0;
+    write("Doors recovered: EngineStatus valid");
+  }
+  // Storing Ignition State
+  if (this.IgnitionStatus) IgnitionState = 1; // Ignition is On
+  else IgnitionState = 0; // Ignition if Off
+  
+  roadSpeed = this.Velocity;
+  publishContacts(0);
+  // Log actual RX changes, independent of the request switch.
+  if (prevSpeed != this.Velocity || prevIgn != IgnitionState || prevLock != LockingStat.LockState)
+  {
+    prevSpeed = this.Velocity;
+    prevIgn = IgnitionState;
+    prevLock = LockingStat.LockState;
+    write("Doors RX: speed=%d ignition=%d lockBefore=%d", prevSpeed, prevIgn, prevLock);
+  }
+  // Locking based on velocity
+  if (contactValid && doorBits == 0 && IgnitionState == 1 && this.Velocity > 15 && LockingStat.LockState == 1)
+    {
+      LockingStat.LockState = 0;
+      output(LockingStat);
+      write("Doors AUTO LOCK: LockingState.LockState=0");
+    }
+}
+
+on message LockingRq
+{
+  if (this.CAN != 2 || this.dir != rx) return;
+  if (@sysvar::testMode::SimMode == 1) return;   // 新增
+  if(this.LockRequest) LockingStat.LockState = 1; // Set State to "Unlock"
+  else if (contactValid && doorBits == 0) LockingStat.LockState = 0;
+  else write("Doors lock inhibited: valid=%d mask=%d",contactValid,doorBits);
+  output(LockingStat);
+  write("Doors request: LockState=%d", LockingStat.LockState);
+}
+
+
+on message WindowRq
+{
+  if (this.CAN != 2 || this.dir != rx || this.dlc != 1) return;
+  if (@sysvar::testMode::SimMode != 0) return;
+  // Hold the last action result through button release for panel inspection.
+  if (this.WindowRequest != 0) WindowStat.PinchResponse = 0;
+  if (IgnitionState && this.WindowRequest == 1 && WindowState > 0)
+  {
+    if (this.PinchDetected)
+    {
+      // Discrete teaching model: cancel close and reverse by two steps.
+      if (WindowState >= 13) WindowState = 15;
+      else WindowState += 2;
+      WindowStat.PinchResponse = 1;
+      write("Doors ANTI-PINCH: position=%d", WindowState);
+    }
+    else WindowState--;
+  }
+  if (IgnitionState && this.WindowRequest == 2 && WindowState < 15)
+    WindowState++;
+  WindowStat.WindowPosition = WindowState;
+  output(WindowStat);
+}
+on timer contactsWatch
+{
+  if (@sysvar::testMode::SimMode != 0) return;
+  if (!contactLost) write("Doors contact timeout: inhibit locking");
+  contactValid = 0;
+  contactLost = 1;
+  contactRecovery = 0;
+  publishContacts(1);
+  setTimer(contactsWatch,100);
+}
+
+on message CAN2.0x005
+{
+  if (this.dir != rx || @sysvar::testMode::SimMode != 0) return;
+  if (this.dlc != 1 || (this.byte(0) & 0xE0) != 0)
+  {
+    contactRecovery = 0;
+    return;
+  }
+  cancelTimer(contactsWatch);
+  setTimer(contactsWatch,300);
+  if (contactLost)
+  {
+    contactRecovery++;
+    if (contactRecovery < 3)
+    {
+      publishContacts(1);
+      return;
+    }
+    contactLost = 0;
+    write("Doors contacts recovered");
+  }
+  doorBits = this.byte(0) & 31;
+  contactValid = 1;
+  publishContacts(1);
+}

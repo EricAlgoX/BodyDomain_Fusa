@@ -1,0 +1,119 @@
+/*@!Encoding:936*/
+// Passive CAN1 / CAN2 monitor. Times in microseconds, measured at frame reception.
+includes
+{
+  #include "..\Common\DemoCRC.cin"
+  #include "Monitor_Integrity.cin"
+  #include "MON_Events.cin"
+}
+variables
+{
+  int64 rawTime;
+  int64 busTime;
+  int64 thresholdTime;
+  long rawCount;
+  long busCount;
+  msTimer clockProbe;
+  long wallStart;
+}
+
+long monitorWallSeconds()
+{
+  long tm[9];
+  getLocalTime(tm);
+  return tm[2]*3600 + tm[1]*60 + tm[0];
+}
+on timer clockProbe
+{
+  long elapsed;
+  elapsed = monitorWallSeconds() - wallStart;
+  if (elapsed < 0) elapsed += 86400;
+  write("CLOCK: simulation=10 s, wall=%d s",elapsed);
+}
+void resetMonitor()
+{
+  DemoRxInit();
+  rawTime = 0;
+  busTime = 0;
+  thresholdTime = 0;
+  rawCount = 0;
+  busCount = 0;
+  @sysvar::MON::RawFrames = 0;
+  @sysvar::MON::BusFrames = 0;
+  @sysvar::MON::LockValid = 0;
+  @sysvar::MON::LockResponseUs = 0;
+  @sysvar::MON::ForwardUs = 0;
+  @sysvar::MON::BusGapUs = 0;
+}
+on start
+{
+  resetMonitor();
+  MON_OpenEvents();
+  wallStart = monitorWallSeconds();
+  setTimer(clockProbe,10000);
+  if (@sysvar::testMode::SimMode == 0) startLogging("Logging");
+}
+on sysvar sysvar::testMode::SimMode
+{
+  resetMonitor();
+}
+on message CAN1.0x000
+{
+  if (this.dir != rx || this.dlc != 2) return;
+  rawTime = timeNowInt64();
+  if (this.byte(1)!=prevRawSpeed) MON_Event("SPEED",1,this.byte(1));
+  if (this.byte(0)!=prevRawIgn) MON_Event("IGNITION",1,this.byte(0));
+  prevRawSpeed = this.byte(1);
+  prevRawIgn = this.byte(0);
+  rawCount++;
+  @sysvar::MON::RawFrames = rawCount;
+  @sysvar::MON::RawSpeed = this.byte(1);
+}
+on message CAN2.0x000
+{
+  int64 stamp;
+  long gapUs;
+  if (this.dir != rx || this.dlc != 2) return;
+  stamp = timeNowInt64();
+  if (busTime > 0 && (stamp-busTime)/1000 < 2147483647)
+  {
+    gapUs = (stamp-busTime)/1000;
+    @sysvar::MON::BusGapUs = gapUs;
+    if (gapUs-previousGap > 1000 || previousGap-gapUs > 1000)
+    {
+      MON_Event("INTERVAL_US",2,gapUs);
+      previousGap = gapUs;
+    }
+  }
+  if (this.byte(1)!=prevBusSpeed) MON_Event("SPEED",2,this.byte(1));
+  if (this.byte(0)!=prevBusIgn) MON_Event("IGNITION",2,this.byte(0));
+  prevBusSpeed = this.byte(1);
+  prevBusIgn = this.byte(0);
+  if (rawTime > 0 && stamp >= rawTime && (stamp-rawTime)/1000 < 2147483647)
+    @sysvar::MON::ForwardUs = (stamp-rawTime)/1000;
+  busTime = stamp;
+  busCount++;
+  @sysvar::MON::BusFrames = busCount;
+  @sysvar::MON::BusSpeed = this.byte(1);
+  if ((this.byte(0)&1) && this.byte(1)>15 && @sysvar::MON::LockValid && @sysvar::MON::LastLock)
+  {
+    if (!thresholdTime) thresholdTime = stamp;
+  }
+  else thresholdTime = 0;
+}
+on message CAN2.0x002
+{
+  int64 delta;
+  if (this.dir != rx || this.dlc != 1) return;
+  MON_Event("LOCK_STATE",2,this.byte(0)&1);
+  @sysvar::MON::LastLock = this.byte(0)&1;
+  @sysvar::MON::LockValid = 1;
+  if (thresholdTime && !(this.byte(0)&1))
+  {
+    delta = (timeNowInt64()-thresholdTime)/1000;
+    if (delta < 2147483647) @sysvar::MON::LockResponseUs = delta;
+    if (delta < 2147483647) MON_Event("THRESHOLD_TO_LOCK_US",2,delta);
+    write("MON: CAN2 threshold to lock feedback %.3f ms",delta/1000.0);
+  }
+  thresholdTime = 0;
+}

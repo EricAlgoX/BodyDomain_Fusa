@@ -1,0 +1,91 @@
+/*@!Encoding:936*/
+// Requests leave CAN1. Feedback returns through the gateway.
+includes
+{
+  #include "BodyView.cin"
+}
+variables
+{
+  message RawDoorContacts contactsTx;
+  msTimer contactsTick;
+  msTimer feedbackWatch;
+  message RawLockingRq lockCmd;
+  message RawWindowRq windowCmd;
+}
+on sysvar_update sysvar::testNS::LockRq
+{
+  if (@sysvar::testMode::SimMode != 0) return;
+  lockCmd.CAN = 1;
+  lockCmd.RawLockRequest = @sysvar::testNS::LockRq;
+  output(lockCmd);
+}
+on sysvar_update sysvar::testNS::WindowRequest
+{
+  if (@sysvar::testMode::SimMode != 0) return;
+  windowCmd.CAN = 1;
+  windowCmd.RawWindowRequest = @sysvar::testNS::WindowRequest;
+  windowCmd.RawPinchDetected = @sysvar::testNS::PinchDetected;
+  output(windowCmd);
+}
+on message CAN1.0x004
+{
+  if (this.dir == rx && this.dlc == 1)
+  {
+    @sysvar::testNS::WindowState = this.byte(0) & 0x0F;
+    @sysvar::testNS::PinchResponse = (this.byte(0) >> 4) & 1;
+  }
+}
+
+void markFeedbackUnknown()
+{
+  @sysvar::testNS::ContactsValid = 0;
+  @sysvar::testNS::LockInhibit = 1;
+  @sysvar::testNS::DoorAjarWarning = 0;
+}
+
+on timer contactsTick
+{
+  setTimer(contactsTick, 100);
+  if (@sysvar::testMode::SimMode != 0) return;
+  contactsTx.CAN = 1;
+  contactsTx.RawDoorFL = @sysvar::BodyView::FL;
+  contactsTx.RawDoorFR = @sysvar::BodyView::FR;
+  contactsTx.RawDoorRL = @sysvar::BodyView::RL;
+  contactsTx.RawDoorRR = @sysvar::BodyView::RR;
+  contactsTx.RawTailgateOpen = @sysvar::BodyView::Tailgate;
+  output(contactsTx);
+}
+
+on sysvar sysvar::testMode::SimMode
+{
+  cancelTimer(feedbackWatch);
+  markFeedbackUnknown();
+}
+
+on timer feedbackWatch
+{
+  markFeedbackUnknown();
+}
+
+on message CAN1.0x006
+{
+  if (this.dir != rx || this.dlc != 1 || @sysvar::testMode::SimMode != 0) return;
+  cancelTimer(feedbackWatch);
+  setTimer(feedbackWatch, 350);
+  @sysvar::testNS::ContactsValid = (this.byte(0) >> 5) & 1;
+  @sysvar::testNS::LockInhibit = (this.byte(0) >> 6) & 1;
+  @sysvar::testNS::DoorAjarWarning = (this.byte(0) >> 7) & 1;
+  if (!(this.byte(0) & 32)) return;
+  @sysvar::testNS::SeenFL = this.byte(0) & 1;
+  @sysvar::testNS::SeenFR = (this.byte(0) >> 1) & 1;
+  @sysvar::testNS::SeenRL = (this.byte(0) >> 2) & 1;
+  @sysvar::testNS::SeenRR = (this.byte(0) >> 3) & 1;
+  @sysvar::testNS::SeenTailgate = (this.byte(0) >> 4) & 1;
+}
+
+on start
+{
+  markFeedbackUnknown();
+  startBodyView();
+  setTimer(contactsTick, 50);
+}

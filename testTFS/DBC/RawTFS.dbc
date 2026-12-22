@@ -1,0 +1,89 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: RawConsole RawDoors RawEngine
+
+
+BO_ 5 RawDoorContacts: 1 RawConsole
+ SG_ RawDoorFL : 0|1@1+ (1,0) [0|1] "" RawDoors
+ SG_ RawDoorFR : 1|1@1+ (1,0) [0|1] "" RawDoors
+ SG_ RawDoorRL : 2|1@1+ (1,0) [0|1] "" RawDoors
+ SG_ RawDoorRR : 3|1@1+ (1,0) [0|1] "" RawDoors
+ SG_ RawTailgateOpen : 4|1@1+ (1,0) [0|1] "" RawDoors
+
+BO_ 6 RawDoorFeedback: 1 RawDoors
+ SG_ RawSeenFL : 0|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawSeenFR : 1|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawSeenRL : 2|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawSeenRR : 3|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawSeenTailgate : 4|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawContactsValid : 5|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawLockInhibit : 6|1@1+ (1,0) [0|1] "" RawConsole
+ SG_ RawDoorAjarWarning : 7|1@1+ (1,0) [0|1] "" RawConsole
+
+BO_ 288 RawIntegrityDemo: 3 RawEngine
+ SG_ RawDemoCRC : 0|8@1+ (1,0) [0|255] "" RawDoors
+ SG_ RawDemoCounter : 8|4@1+ (1,0) [0|15] "" RawDoors
+ SG_ RawDemoSpeed : 16|8@1+ (1,0) [0|200] "km/h" RawDoors
+
+BO_ 4 RawWindowState: 1 RawDoors
+ SG_ RawWindowPosition : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ RawPinchResponse : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 3 RawWindowRq: 1 RawConsole
+ SG_ RawWindowRequest : 0|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ RawPinchDetected : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2 RawLockingState: 1 RawDoors
+ SG_ RawLockState : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 1 RawLockingRq: 1 RawConsole
+ SG_ RawLockRequest : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 0 RawEngineStatus: 2 RawEngine
+ SG_ RawVelocity : 8|8@1+ (1,0) [0|200] "" Vector__XXX
+ SG_ RawIgnitionStatus : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+
+
+
+BA_DEF_  "BusType" STRING ;
+BA_DEF_DEF_  "BusType" "";
+VAL_ 4 RawWindowPosition 15 "Rolled Down" 0 "Rolled Up" ;
+VAL_ 3 RawWindowRequest 2 "Roll Window Down" 1 "Roll Window Up" 0 "Nothing" ;
+VAL_ 2 RawLockState 1 "Unlocked" 0 "Locked" ;
+VAL_ 1 RawLockRequest 1 "Request to Unlock" 0 "Request to Lock" ;
+VAL_ 0 RawIgnitionStatus 1 "RawEngine On" 0 "RawEngine Off" ;
+

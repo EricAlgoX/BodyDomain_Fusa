@@ -1,0 +1,31 @@
+/*@!Encoding:936*/
+// CAN1 only. No knowledge of injected values, faults or downstream state.
+includes
+{
+  #include "..\Common\DemoCRC.cin"
+}
+variables
+{
+  message RawEngineStatus rawStatus;
+  message RawIntegrityDemo rawDemo;
+  msTimer engineTick;
+  byte rolling;
+}
+on start
+{
+  setTimerCyclic(engineTick,100);
+}
+on timer engineTick
+{
+  if (@sysvar::testMode::SimMode != 0) return;
+  rawStatus.CAN = 1;
+  rawStatus.RawVelocity = @sysvar::testNS::Velocity;
+  rawStatus.RawIgnitionStatus = @sysvar::testNS::IgnitionStart;
+  output(rawStatus);
+  rawDemo.CAN = 1;
+  rawDemo.byte(1) = rolling;
+  rawDemo.byte(2) = rawStatus.byte(1);
+  rawDemo.byte(0) = DemoCrc8(rolling,rawDemo.byte(2));
+  output(rawDemo);
+  rolling = (rolling + 1) & 0x0F;
+}
