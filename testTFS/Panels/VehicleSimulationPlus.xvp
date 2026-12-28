@@ -507,26 +507,27 @@
           <Property Name="ForeColor">45, 63, 82</Property>
           <Property Name="BackColor">247, 249, 251</Property>
         </Object>
-        <Object Type="Vector.CANalyzer.Panels.Design.SwitchControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="SwitchControl112" ControlName="SwitchControl112">
-          <Property Name="Name">SwitchControl112</Property>
-          <Property Name="Size">21, 30</Property>
-          <Property Name="Location">13, 40</Property>
-          <Property Name="StateCnt">2</Property>
-          <Property Name="SwitchValues">1;2;0;1</Property>
-          <Property Name="SwitchValuesRx">1;2;0;1</Property>
-          <Property Name="SwitchValuesVT">1;2;0/Lower/0;1/Lower/1</Property>
-          <Property Name="SwitchValuesVTXml">&lt;Version&gt;2&lt;/Version&gt;&lt;Count&gt;2&lt;/Count&gt;&lt;RxValue&gt;0&lt;/RxValue&gt;&lt;LowerUpper&gt;Lower&lt;/LowerUpper&gt;&lt;TxValue&gt;0&lt;/TxValue&gt;&lt;RxValue&gt;1&lt;/RxValue&gt;&lt;LowerUpper&gt;Lower&lt;/LowerUpper&gt;&lt;TxValue&gt;1&lt;/TxValue&gt;</Property>
-          <Property Name="SymbolConfiguration">6;16;testNS;;;LockRq;1;;;-1;;;;</Property>
+        <Object Type="Vector.CANalyzer.Panels.Design.ButtonControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="ButtonControl112" Children="Controls" ControlName="ButtonControl112">
+          <Property Name="Name">ButtonControl112</Property>
+          <Property Name="Size">135, 33</Property>
+          <Property Name="Location">10, 38</Property>
+          <Property Name="Text">上锁</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LockButton;1;;;-1;;;;</Property>
           <Property Name="TabIndex">12</Property>
+          <Property Name="BackColor">Control</Property>
+          <Property Name="PressValue">1</Property>
+          <Property Name="ReleaseValue">0</Property>
         </Object>
-        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl113" Children="Controls" ControlName="StaticTextControl113">
-          <Property Name="Name">StaticTextControl113</Property>
-          <Property Name="Size">234, 23</Property>
-          <Property Name="Location">44, 43</Property>
-          <Property Name="Text">门锁请求   0 上锁 / 1 解锁</Property>
-          <Property Name="Font">Microsoft YaHei UI, 10pt</Property>
-          <Property Name="ForeColor">24, 34, 44</Property>
-          <Property Name="BackColor">247, 249, 251</Property>
+        <Object Type="Vector.CANalyzer.Panels.Design.ButtonControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="ButtonControl113" Children="Controls" ControlName="ButtonControl113">
+          <Property Name="Name">ButtonControl113</Property>
+          <Property Name="Size">135, 33</Property>
+          <Property Name="Location">154, 38</Property>
+          <Property Name="Text">解锁</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;UnlockButton;1;;;-1;;;;</Property>
+          <Property Name="TabIndex">13</Property>
+          <Property Name="BackColor">Control</Property>
+          <Property Name="PressValue">1</Property>
+          <Property Name="ReleaseValue">0</Property>
         </Object>
         <Object Type="Vector.CANalyzer.Panels.Design.ButtonControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="ButtonControl115" Children="Controls" ControlName="ButtonControl115">
           <Property Name="Name">ButtonControl115</Property>

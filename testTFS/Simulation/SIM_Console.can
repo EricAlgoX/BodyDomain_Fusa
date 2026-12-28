@@ -12,6 +12,15 @@ variables
   message RawLockingRq lockCmd;
   message RawWindowRq windowCmd;
 }
+
+on sysvar sysvar::testNS::LockButton
+{
+  if (@sysvar::testNS::LockButton && !@sysvar::testMode::SimMode) @sysvar::testNS::LockRq = 0;
+}
+on sysvar sysvar::testNS::UnlockButton
+{
+  if (@sysvar::testNS::UnlockButton && !@sysvar::testMode::SimMode) @sysvar::testNS::LockRq = 1;
+}
 on sysvar_update sysvar::testNS::LockRq
 {
   if (@sysvar::testMode::SimMode != 0) return;

@@ -15,6 +15,8 @@ variables
   msTimer contactsWatch;
   byte doorBits;
   byte roadSpeed;
+  int lockCycleDone;
+  msTimer initFeedback;
   int contactValid;
   int contactLost;
   int contactRecovery;
@@ -53,6 +55,9 @@ void resetWatchdog()
   contactLost = 0;
   doorBits = 0;
   roadSpeed = 0;
+  lockCycleDone = 0;
+  cancelTimer(initFeedback);
+  if (!@sysvar::testMode::SimMode) setTimer(initFeedback, 80);
   lastReport = -1;
   if (@sysvar::testMode::SimMode == 0) setTimer(contactsWatch,300);
   engineLost = 0;
@@ -61,6 +66,14 @@ void resetWatchdog()
   @sysvar::testFI::EngineTimeout = 0;
   @sysvar::testFI::RecoveryFrames = 0;
   if (@sysvar::testMode::SimMode == 0) setTimer(engineWatchdog, 300);
+}
+
+on timer initFeedback
+{
+  if (@sysvar::testMode::SimMode) return;
+  WindowStat.WindowPosition = WindowState;
+  output(WindowStat);
+  output(LockingStat);
 }
 
 on start
@@ -123,9 +136,12 @@ on message EngineStatus
     prevLock = LockingStat.LockState;
     write("Doors RX: speed=%d ignition=%d lockBefore=%d", prevSpeed, prevIgn, prevLock);
   }
-  // Locking based on velocity
-  if (contactValid && doorBits == 0 && IgnitionState == 1 && this.Velocity > 15 && LockingStat.LockState == 1)
+  // One automatic lock per speed excursion. Wait for closed, valid doors.
+  if (!IgnitionState || roadSpeed <= 15) lockCycleDone = 0;
+  if (contactValid && doorBits == 0 && IgnitionState == 1 && this.Velocity > 15 && !lockCycleDone)
     {
+      lockCycleDone = 1;
+      if (!LockingStat.LockState) return;
       LockingStat.LockState = 0;
       output(LockingStat);
       write("Doors AUTO LOCK: LockingState.LockState=0");
