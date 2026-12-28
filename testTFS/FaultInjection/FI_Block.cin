@@ -17,7 +17,7 @@ void FI_ClearBlock()
 
 on sysvar sysvar::testFI::BlockEnable
 {
-  if (!@sysvar::testFI::BlockEnable || @sysvar::testMode::SimMode != 0)
+  if (!@sysvar::testFI::BlockEnable || !FI_Allowed())
   {
     FI_ClearBlock();
     return;

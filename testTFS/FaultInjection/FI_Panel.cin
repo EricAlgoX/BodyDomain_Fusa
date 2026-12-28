@@ -1,0 +1,161 @@
+/*@!Encoding:936*/
+// Route order follows the four legacy BlockTarget values, then feedback and 0x120.
+variables
+{
+  msTimer batchTimer;
+  long skipCount[8];
+  long gapLeft[8];
+  long batchFrames;
+  long stride;
+  int pending;
+  int picked[8];
+  long silenceCount[8];
+  int64 untilTime[8];
+}
+
+int FI_Allowed()
+{
+  return @sysvar::testMode::SimMode == 0 && @sysvar::testFI::Master;
+}
+
+void FI_SetCount(char prefix[], int idx, long val)
+{
+  char symbol[32];
+  snprintf(symbol,elcount(symbol),"%s%d",prefix,idx);
+  sysSetVariableInt("testFI",symbol,val);
+}
+
+void FI_StopBatch()
+{
+  cancelTimer(batchTimer);
+  pending = 0;
+  if (@sysvar::testFI::BRun) @sysvar::testFI::BRun = 0;
+}
+on timer batchTimer { FI_StopBatch(); }
+
+on sysvar sysvar::testFI::BRun
+{
+  int i;
+  long chosen;
+  char symbol[32];
+  if (!FI_Allowed() || !@sysvar::testFI::BRun)
+  {
+    FI_StopBatch();
+    return;
+  }
+  batchFrames = @sysvar::testFI::BFrames;
+  stride = @sysvar::testFI::BStride;
+  pending = 0;
+  for (i=0;i<8;i++)
+  {
+    snprintf(symbol,elcount(symbol),"BPick%d",i);
+    chosen = 0;
+    sysGetVariableInt("testFI",symbol,chosen);
+    picked[i] = chosen;
+    pending += chosen;
+    skipCount[i] = 0;
+    gapLeft[i] = 0;
+    FI_SetCount("BSent",i,0);
+  }
+  if (!pending || stride < 1)
+  {
+    write("BLOCK rejected: select messages and a valid interval");
+    FI_StopBatch();
+    return;
+  }
+  if (@sysvar::testFI::BMs > 0) setTimer(batchTimer,@sysvar::testFI::BMs);
+}
+
+void FI_Timeout(int idx, int enabled, long durationMs)
+{
+  untilTime[idx] = 0;
+  if (!enabled) return;
+  if (!FI_Allowed())
+  {
+    FI_SetCount("Timeout",idx,0);
+    return;
+  }
+  silenceCount[idx] = 0;
+  FI_SetCount("Lost",idx,0);
+  if (durationMs == 0) untilTime[idx] = -1;
+  else untilTime[idx] = timeNowInt64() + ((int64)durationMs)*1000000;
+}
+void FI_ClearTimeouts()
+{
+  int i;
+  for(i=0;i<8;i++)
+  {
+    untilTime[i] = 0;
+    FI_SetCount("Timeout",i,0);
+  }
+}
+on sysvar_update sysvar::testFI::TReset
+{
+  if (@sysvar::testFI::TReset) FI_ClearTimeouts();
+}
+void FI_ResetRoutes()
+{
+  FI_StopBatch();
+  FI_ClearTimeouts();
+}
+
+int FI_InTimeout(int idx)
+{
+  if (!untilTime[idx]) return 0;
+  if (untilTime[idx] > 0 && timeNowInt64() >= untilTime[idx])
+  {
+    untilTime[idx] = 0;
+    FI_SetCount("Timeout",idx,0);
+    return 0;
+  }
+  return 1;
+}
+void FI_CheckTimeouts()
+{
+  int i;
+  for(i=0;i<8;i++) if (untilTime[i]>0) FI_InTimeout(i);
+}
+
+// Only count actual forwarding attempts. Earlier suppressors take priority.
+int FI_Silent(int idx)
+{
+  if (!FI_Allowed()) return 0;
+  if (FI_InTimeout(idx))
+  {
+    if (silenceCount[idx]<999999) silenceCount[idx]++;
+    FI_SetCount("Lost",idx,silenceCount[idx]);
+    return 1;
+  }
+  if (!pending || !picked[idx] || !@sysvar::testFI::BRun) return 0;
+  if (gapLeft[idx]>0)
+  {
+    gapLeft[idx]--;
+    return 0;
+  }
+  gapLeft[idx] = stride - 1;
+  if (skipCount[idx]<999999) skipCount[idx]++;
+  FI_SetCount("BSent",idx,skipCount[idx]);
+  if (batchFrames && skipCount[idx]>=batchFrames)
+  {
+    picked[idx] = 0;
+    pending--;
+    if (!pending) FI_StopBatch();
+  }
+  return 1;
+}
+on sysvar sysvar::testFI::Timeout0 { FI_Timeout(0,@sysvar::testFI::Timeout0,@sysvar::testFI::Silence0); }
+on sysvar sysvar::testFI::Timeout1 { FI_Timeout(1,@sysvar::testFI::Timeout1,@sysvar::testFI::Silence1); }
+on sysvar sysvar::testFI::Timeout2 { FI_Timeout(2,@sysvar::testFI::Timeout2,@sysvar::testFI::Silence2); }
+on sysvar sysvar::testFI::Timeout3 { FI_Timeout(3,@sysvar::testFI::Timeout3,@sysvar::testFI::Silence3); }
+on sysvar sysvar::testFI::Timeout4 { FI_Timeout(4,@sysvar::testFI::Timeout4,@sysvar::testFI::Silence4); }
+on sysvar sysvar::testFI::Timeout5 { FI_Timeout(5,@sysvar::testFI::Timeout5,@sysvar::testFI::Silence5); }
+on sysvar sysvar::testFI::Timeout6 { FI_Timeout(6,@sysvar::testFI::Timeout6,@sysvar::testFI::Silence6); }
+on sysvar sysvar::testFI::Timeout7 { FI_Timeout(7,@sysvar::testFI::Timeout7,@sysvar::testFI::Silence7); }
+on sysvar sysvar::testFI::C120Calc
+{
+  if (!FI_Allowed()) @sysvar::testFI::C120Calc = 1;
+}
+on sysvar sysvar::testFI::C120Check
+{
+  if (!FI_Allowed()) @sysvar::testFI::C120Check = 1;
+}

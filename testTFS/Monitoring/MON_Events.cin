@@ -15,7 +15,7 @@ variables
 void MON_Event(char kind[], long channelNo, long dataValue)
 {
   char line[180];
-  if (!eventFile) return;
+  if (!eventFile || !@sysvar::testFI::LogEnable) return;
   snprintf(line,elcount(line),"%.3f,%s,%d,%d\n",timeNowInt64()/1000000.0,kind,channelNo,dataValue);
   filePutString(line,strlen(line),eventFile);
 }
@@ -30,6 +30,34 @@ void MON_OpenEvents()
   if (eventFile) filePutString(header,strlen(header),eventFile);
   else write("MON: cannot create %s",filename);
 }
+void MON_Case()
+{
+  char caseText[100];
+  char caseLine[180];
+  int i;
+  if (!eventFile || !@sysvar::testFI::LogEnable) return;
+  sysGetVariableString("testFI","CaseName",caseText,elcount(caseText));
+  if (strlen(caseText)==0) return;
+  for (i=0;i<strlen(caseText);i++)
+    if (caseText[i]<32 || caseText[i]==34 || caseText[i]==44) caseText[i]=95;
+  snprintf(caseLine,elcount(caseLine),"%.3f,CASE_%s,0,0\n",timeNowInt64()/1000000.0,caseText);
+  filePutString(caseLine,strlen(caseLine),eventFile);
+  write("TestCase: %s",caseText);
+}
+void MON_Logging()
+{
+  if (@sysvar::testMode::SimMode==0 && @sysvar::testFI::LogEnable)
+  {
+    startLogging("Logging");
+    MON_Case();
+  }
+  else stopLogging("Logging");
+}
+on sysvar sysvar::testFI::LogEnable { MON_Logging(); }
+on sysvar sysvar::testFI::CaseName { MON_Case(); }
+on sysvar sysvar::testFI::BRun { MON_Event("BATCH_BLOCK",0,@sysvar::testFI::BRun); }
+on sysvar sysvar::testFI::Master { MON_Event("MASTER",0,@sysvar::testFI::Master); }
+
 on stopMeasurement
 {
   if (eventFile) fileClose(eventFile);

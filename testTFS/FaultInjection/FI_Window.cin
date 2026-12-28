@@ -28,6 +28,7 @@ void FI_ClearWindow()
 
 on sysvar sysvar::testFI::FIDelay_Enable
 {
-  if (!@sysvar::testFI::FIDelay_Enable) cancelTimer(tmrFIDelay);
+  if (!FI_Allowed()) FI_ClearWindow();
+  else if (!@sysvar::testFI::FIDelay_Enable) cancelTimer(tmrFIDelay);
 }
 

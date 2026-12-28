@@ -1,0 +1,239 @@
+/*@!Encoding:936*/
+variables {
+  int multiOn[22];
+  long multiValue[22];
+  int64 multiUntil[22];
+  msTimer multiTimer;
+}
+void MultiCount() { int i; int count; count=0; for(i=0;i<22;i++) if(multiOn[i]) count++; @sysvar::testFI::MultiActive=count; }
+void MultiStop0() { multiOn[0]=0; @sysvar::testFI::M0State=0; }
+int MultiValid0() { return @sysvar::testFI::M0Value>=0 && @sysvar::testFI::M0Value<=1 && @sysvar::testFI::M0Ms>=0 && @sysvar::testFI::M0Ms<=600000; }
+void MultiArm0() { multiValue[0]=@sysvar::testFI::M0Value; multiUntil[0]=0; if(@sysvar::testFI::M0Ms>0) multiUntil[0]=timeNowInt64()+((int64)@sysvar::testFI::M0Ms)*1000000; multiOn[0]=1; @sysvar::testFI::M0State=1; }
+on sysvar_update sysvar::testFI::M0Apply { if(@sysvar::testFI::M0Apply) { if(FI_Allowed() && MultiValid0()) { MultiArm0(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M0Stop { if(@sysvar::testFI::M0Stop) { MultiStop0(); MultiCount(); } }
+void MultiStop1() { multiOn[1]=0; @sysvar::testFI::M1State=0; }
+int MultiValid1() { return @sysvar::testFI::M1Value>=0 && @sysvar::testFI::M1Value<=200 && @sysvar::testFI::M1Ms>=0 && @sysvar::testFI::M1Ms<=600000; }
+void MultiArm1() { multiValue[1]=@sysvar::testFI::M1Value; multiUntil[1]=0; if(@sysvar::testFI::M1Ms>0) multiUntil[1]=timeNowInt64()+((int64)@sysvar::testFI::M1Ms)*1000000; multiOn[1]=1; @sysvar::testFI::M1State=1; }
+on sysvar_update sysvar::testFI::M1Apply { if(@sysvar::testFI::M1Apply) { if(FI_Allowed() && MultiValid1()) { MultiArm1(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M1Stop { if(@sysvar::testFI::M1Stop) { MultiStop1(); MultiCount(); } }
+void MultiStop2() { multiOn[2]=0; @sysvar::testFI::M2State=0; }
+int MultiValid2() { return @sysvar::testFI::M2Value>=0 && @sysvar::testFI::M2Value<=1 && @sysvar::testFI::M2Ms>=0 && @sysvar::testFI::M2Ms<=600000; }
+void MultiArm2() { multiValue[2]=@sysvar::testFI::M2Value; multiUntil[2]=0; if(@sysvar::testFI::M2Ms>0) multiUntil[2]=timeNowInt64()+((int64)@sysvar::testFI::M2Ms)*1000000; multiOn[2]=1; @sysvar::testFI::M2State=1; }
+on sysvar_update sysvar::testFI::M2Apply { if(@sysvar::testFI::M2Apply) { if(FI_Allowed() && MultiValid2()) { MultiArm2(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M2Stop { if(@sysvar::testFI::M2Stop) { MultiStop2(); MultiCount(); } }
+void MultiStop3() { multiOn[3]=0; @sysvar::testFI::M3State=0; }
+int MultiValid3() { return @sysvar::testFI::M3Value>=0 && @sysvar::testFI::M3Value<=1 && @sysvar::testFI::M3Ms>=0 && @sysvar::testFI::M3Ms<=600000; }
+void MultiArm3() { multiValue[3]=@sysvar::testFI::M3Value; multiUntil[3]=0; if(@sysvar::testFI::M3Ms>0) multiUntil[3]=timeNowInt64()+((int64)@sysvar::testFI::M3Ms)*1000000; multiOn[3]=1; @sysvar::testFI::M3State=1; }
+on sysvar_update sysvar::testFI::M3Apply { if(@sysvar::testFI::M3Apply) { if(FI_Allowed() && MultiValid3()) { MultiArm3(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M3Stop { if(@sysvar::testFI::M3Stop) { MultiStop3(); MultiCount(); } }
+void MultiStop4() { multiOn[4]=0; @sysvar::testFI::M4State=0; }
+int MultiValid4() { return @sysvar::testFI::M4Value>=0 && @sysvar::testFI::M4Value<=2 && @sysvar::testFI::M4Ms>=0 && @sysvar::testFI::M4Ms<=600000; }
+void MultiArm4() { multiValue[4]=@sysvar::testFI::M4Value; multiUntil[4]=0; if(@sysvar::testFI::M4Ms>0) multiUntil[4]=timeNowInt64()+((int64)@sysvar::testFI::M4Ms)*1000000; multiOn[4]=1; @sysvar::testFI::M4State=1; }
+on sysvar_update sysvar::testFI::M4Apply { if(@sysvar::testFI::M4Apply) { if(FI_Allowed() && MultiValid4()) { MultiArm4(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M4Stop { if(@sysvar::testFI::M4Stop) { MultiStop4(); MultiCount(); } }
+void MultiStop5() { multiOn[5]=0; @sysvar::testFI::M5State=0; }
+int MultiValid5() { return @sysvar::testFI::M5Value>=0 && @sysvar::testFI::M5Value<=1 && @sysvar::testFI::M5Ms>=0 && @sysvar::testFI::M5Ms<=600000; }
+void MultiArm5() { multiValue[5]=@sysvar::testFI::M5Value; multiUntil[5]=0; if(@sysvar::testFI::M5Ms>0) multiUntil[5]=timeNowInt64()+((int64)@sysvar::testFI::M5Ms)*1000000; multiOn[5]=1; @sysvar::testFI::M5State=1; }
+on sysvar_update sysvar::testFI::M5Apply { if(@sysvar::testFI::M5Apply) { if(FI_Allowed() && MultiValid5()) { MultiArm5(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M5Stop { if(@sysvar::testFI::M5Stop) { MultiStop5(); MultiCount(); } }
+void MultiStop6() { multiOn[6]=0; @sysvar::testFI::M6State=0; }
+int MultiValid6() { return @sysvar::testFI::M6Value>=0 && @sysvar::testFI::M6Value<=15 && @sysvar::testFI::M6Ms>=0 && @sysvar::testFI::M6Ms<=600000; }
+void MultiArm6() { multiValue[6]=@sysvar::testFI::M6Value; multiUntil[6]=0; if(@sysvar::testFI::M6Ms>0) multiUntil[6]=timeNowInt64()+((int64)@sysvar::testFI::M6Ms)*1000000; multiOn[6]=1; @sysvar::testFI::M6State=1; }
+on sysvar_update sysvar::testFI::M6Apply { if(@sysvar::testFI::M6Apply) { if(FI_Allowed() && MultiValid6()) { MultiArm6(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M6Stop { if(@sysvar::testFI::M6Stop) { MultiStop6(); MultiCount(); } }
+void MultiStop7() { multiOn[7]=0; @sysvar::testFI::M7State=0; }
+int MultiValid7() { return @sysvar::testFI::M7Value>=0 && @sysvar::testFI::M7Value<=1 && @sysvar::testFI::M7Ms>=0 && @sysvar::testFI::M7Ms<=600000; }
+void MultiArm7() { multiValue[7]=@sysvar::testFI::M7Value; multiUntil[7]=0; if(@sysvar::testFI::M7Ms>0) multiUntil[7]=timeNowInt64()+((int64)@sysvar::testFI::M7Ms)*1000000; multiOn[7]=1; @sysvar::testFI::M7State=1; }
+on sysvar_update sysvar::testFI::M7Apply { if(@sysvar::testFI::M7Apply) { if(FI_Allowed() && MultiValid7()) { MultiArm7(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M7Stop { if(@sysvar::testFI::M7Stop) { MultiStop7(); MultiCount(); } }
+void MultiStop8() { multiOn[8]=0; @sysvar::testFI::M8State=0; }
+int MultiValid8() { return @sysvar::testFI::M8Value>=0 && @sysvar::testFI::M8Value<=1 && @sysvar::testFI::M8Ms>=0 && @sysvar::testFI::M8Ms<=600000; }
+void MultiArm8() { multiValue[8]=@sysvar::testFI::M8Value; multiUntil[8]=0; if(@sysvar::testFI::M8Ms>0) multiUntil[8]=timeNowInt64()+((int64)@sysvar::testFI::M8Ms)*1000000; multiOn[8]=1; @sysvar::testFI::M8State=1; }
+on sysvar_update sysvar::testFI::M8Apply { if(@sysvar::testFI::M8Apply) { if(FI_Allowed() && MultiValid8()) { MultiArm8(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M8Stop { if(@sysvar::testFI::M8Stop) { MultiStop8(); MultiCount(); } }
+void MultiStop9() { multiOn[9]=0; @sysvar::testFI::M9State=0; }
+int MultiValid9() { return @sysvar::testFI::M9Value>=0 && @sysvar::testFI::M9Value<=1 && @sysvar::testFI::M9Ms>=0 && @sysvar::testFI::M9Ms<=600000; }
+void MultiArm9() { multiValue[9]=@sysvar::testFI::M9Value; multiUntil[9]=0; if(@sysvar::testFI::M9Ms>0) multiUntil[9]=timeNowInt64()+((int64)@sysvar::testFI::M9Ms)*1000000; multiOn[9]=1; @sysvar::testFI::M9State=1; }
+on sysvar_update sysvar::testFI::M9Apply { if(@sysvar::testFI::M9Apply) { if(FI_Allowed() && MultiValid9()) { MultiArm9(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M9Stop { if(@sysvar::testFI::M9Stop) { MultiStop9(); MultiCount(); } }
+void MultiStop10() { multiOn[10]=0; @sysvar::testFI::M10State=0; }
+int MultiValid10() { return @sysvar::testFI::M10Value>=0 && @sysvar::testFI::M10Value<=1 && @sysvar::testFI::M10Ms>=0 && @sysvar::testFI::M10Ms<=600000; }
+void MultiArm10() { multiValue[10]=@sysvar::testFI::M10Value; multiUntil[10]=0; if(@sysvar::testFI::M10Ms>0) multiUntil[10]=timeNowInt64()+((int64)@sysvar::testFI::M10Ms)*1000000; multiOn[10]=1; @sysvar::testFI::M10State=1; }
+on sysvar_update sysvar::testFI::M10Apply { if(@sysvar::testFI::M10Apply) { if(FI_Allowed() && MultiValid10()) { MultiArm10(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M10Stop { if(@sysvar::testFI::M10Stop) { MultiStop10(); MultiCount(); } }
+void MultiStop11() { multiOn[11]=0; @sysvar::testFI::M11State=0; }
+int MultiValid11() { return @sysvar::testFI::M11Value>=0 && @sysvar::testFI::M11Value<=1 && @sysvar::testFI::M11Ms>=0 && @sysvar::testFI::M11Ms<=600000; }
+void MultiArm11() { multiValue[11]=@sysvar::testFI::M11Value; multiUntil[11]=0; if(@sysvar::testFI::M11Ms>0) multiUntil[11]=timeNowInt64()+((int64)@sysvar::testFI::M11Ms)*1000000; multiOn[11]=1; @sysvar::testFI::M11State=1; }
+on sysvar_update sysvar::testFI::M11Apply { if(@sysvar::testFI::M11Apply) { if(FI_Allowed() && MultiValid11()) { MultiArm11(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M11Stop { if(@sysvar::testFI::M11Stop) { MultiStop11(); MultiCount(); } }
+void MultiStop12() { multiOn[12]=0; @sysvar::testFI::M12State=0; }
+int MultiValid12() { return @sysvar::testFI::M12Value>=0 && @sysvar::testFI::M12Value<=1 && @sysvar::testFI::M12Ms>=0 && @sysvar::testFI::M12Ms<=600000; }
+void MultiArm12() { multiValue[12]=@sysvar::testFI::M12Value; multiUntil[12]=0; if(@sysvar::testFI::M12Ms>0) multiUntil[12]=timeNowInt64()+((int64)@sysvar::testFI::M12Ms)*1000000; multiOn[12]=1; @sysvar::testFI::M12State=1; }
+on sysvar_update sysvar::testFI::M12Apply { if(@sysvar::testFI::M12Apply) { if(FI_Allowed() && MultiValid12()) { MultiArm12(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M12Stop { if(@sysvar::testFI::M12Stop) { MultiStop12(); MultiCount(); } }
+void MultiStop13() { multiOn[13]=0; @sysvar::testFI::M13State=0; }
+int MultiValid13() { return @sysvar::testFI::M13Value>=0 && @sysvar::testFI::M13Value<=1 && @sysvar::testFI::M13Ms>=0 && @sysvar::testFI::M13Ms<=600000; }
+void MultiArm13() { multiValue[13]=@sysvar::testFI::M13Value; multiUntil[13]=0; if(@sysvar::testFI::M13Ms>0) multiUntil[13]=timeNowInt64()+((int64)@sysvar::testFI::M13Ms)*1000000; multiOn[13]=1; @sysvar::testFI::M13State=1; }
+on sysvar_update sysvar::testFI::M13Apply { if(@sysvar::testFI::M13Apply) { if(FI_Allowed() && MultiValid13()) { MultiArm13(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M13Stop { if(@sysvar::testFI::M13Stop) { MultiStop13(); MultiCount(); } }
+void MultiStop14() { multiOn[14]=0; @sysvar::testFI::M14State=0; }
+int MultiValid14() { return @sysvar::testFI::M14Value>=0 && @sysvar::testFI::M14Value<=1 && @sysvar::testFI::M14Ms>=0 && @sysvar::testFI::M14Ms<=600000; }
+void MultiArm14() { multiValue[14]=@sysvar::testFI::M14Value; multiUntil[14]=0; if(@sysvar::testFI::M14Ms>0) multiUntil[14]=timeNowInt64()+((int64)@sysvar::testFI::M14Ms)*1000000; multiOn[14]=1; @sysvar::testFI::M14State=1; }
+on sysvar_update sysvar::testFI::M14Apply { if(@sysvar::testFI::M14Apply) { if(FI_Allowed() && MultiValid14()) { MultiArm14(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M14Stop { if(@sysvar::testFI::M14Stop) { MultiStop14(); MultiCount(); } }
+void MultiStop15() { multiOn[15]=0; @sysvar::testFI::M15State=0; }
+int MultiValid15() { return @sysvar::testFI::M15Value>=0 && @sysvar::testFI::M15Value<=1 && @sysvar::testFI::M15Ms>=0 && @sysvar::testFI::M15Ms<=600000; }
+void MultiArm15() { multiValue[15]=@sysvar::testFI::M15Value; multiUntil[15]=0; if(@sysvar::testFI::M15Ms>0) multiUntil[15]=timeNowInt64()+((int64)@sysvar::testFI::M15Ms)*1000000; multiOn[15]=1; @sysvar::testFI::M15State=1; }
+on sysvar_update sysvar::testFI::M15Apply { if(@sysvar::testFI::M15Apply) { if(FI_Allowed() && MultiValid15()) { MultiArm15(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M15Stop { if(@sysvar::testFI::M15Stop) { MultiStop15(); MultiCount(); } }
+void MultiStop16() { multiOn[16]=0; @sysvar::testFI::M16State=0; }
+int MultiValid16() { return @sysvar::testFI::M16Value>=0 && @sysvar::testFI::M16Value<=1 && @sysvar::testFI::M16Ms>=0 && @sysvar::testFI::M16Ms<=600000; }
+void MultiArm16() { multiValue[16]=@sysvar::testFI::M16Value; multiUntil[16]=0; if(@sysvar::testFI::M16Ms>0) multiUntil[16]=timeNowInt64()+((int64)@sysvar::testFI::M16Ms)*1000000; multiOn[16]=1; @sysvar::testFI::M16State=1; }
+on sysvar_update sysvar::testFI::M16Apply { if(@sysvar::testFI::M16Apply) { if(FI_Allowed() && MultiValid16()) { MultiArm16(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M16Stop { if(@sysvar::testFI::M16Stop) { MultiStop16(); MultiCount(); } }
+void MultiStop17() { multiOn[17]=0; @sysvar::testFI::M17State=0; }
+int MultiValid17() { return @sysvar::testFI::M17Value>=0 && @sysvar::testFI::M17Value<=1 && @sysvar::testFI::M17Ms>=0 && @sysvar::testFI::M17Ms<=600000; }
+void MultiArm17() { multiValue[17]=@sysvar::testFI::M17Value; multiUntil[17]=0; if(@sysvar::testFI::M17Ms>0) multiUntil[17]=timeNowInt64()+((int64)@sysvar::testFI::M17Ms)*1000000; multiOn[17]=1; @sysvar::testFI::M17State=1; }
+on sysvar_update sysvar::testFI::M17Apply { if(@sysvar::testFI::M17Apply) { if(FI_Allowed() && MultiValid17()) { MultiArm17(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M17Stop { if(@sysvar::testFI::M17Stop) { MultiStop17(); MultiCount(); } }
+void MultiStop18() { multiOn[18]=0; @sysvar::testFI::M18State=0; }
+int MultiValid18() { return @sysvar::testFI::M18Value>=0 && @sysvar::testFI::M18Value<=1 && @sysvar::testFI::M18Ms>=0 && @sysvar::testFI::M18Ms<=600000; }
+void MultiArm18() { multiValue[18]=@sysvar::testFI::M18Value; multiUntil[18]=0; if(@sysvar::testFI::M18Ms>0) multiUntil[18]=timeNowInt64()+((int64)@sysvar::testFI::M18Ms)*1000000; multiOn[18]=1; @sysvar::testFI::M18State=1; }
+on sysvar_update sysvar::testFI::M18Apply { if(@sysvar::testFI::M18Apply) { if(FI_Allowed() && MultiValid18()) { MultiArm18(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M18Stop { if(@sysvar::testFI::M18Stop) { MultiStop18(); MultiCount(); } }
+void MultiStop19() { multiOn[19]=0; @sysvar::testFI::M19State=0; }
+int MultiValid19() { return @sysvar::testFI::M19Value>=0 && @sysvar::testFI::M19Value<=1 && @sysvar::testFI::M19Ms>=0 && @sysvar::testFI::M19Ms<=600000; }
+void MultiArm19() { multiValue[19]=@sysvar::testFI::M19Value; multiUntil[19]=0; if(@sysvar::testFI::M19Ms>0) multiUntil[19]=timeNowInt64()+((int64)@sysvar::testFI::M19Ms)*1000000; multiOn[19]=1; @sysvar::testFI::M19State=1; }
+on sysvar_update sysvar::testFI::M19Apply { if(@sysvar::testFI::M19Apply) { if(FI_Allowed() && MultiValid19()) { MultiArm19(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M19Stop { if(@sysvar::testFI::M19Stop) { MultiStop19(); MultiCount(); } }
+void MultiStop20() { multiOn[20]=0; @sysvar::testFI::M20State=0; }
+int MultiValid20() { return @sysvar::testFI::M20Value>=0 && @sysvar::testFI::M20Value<=1 && @sysvar::testFI::M20Ms>=0 && @sysvar::testFI::M20Ms<=600000; }
+void MultiArm20() { multiValue[20]=@sysvar::testFI::M20Value; multiUntil[20]=0; if(@sysvar::testFI::M20Ms>0) multiUntil[20]=timeNowInt64()+((int64)@sysvar::testFI::M20Ms)*1000000; multiOn[20]=1; @sysvar::testFI::M20State=1; }
+on sysvar_update sysvar::testFI::M20Apply { if(@sysvar::testFI::M20Apply) { if(FI_Allowed() && MultiValid20()) { MultiArm20(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M20Stop { if(@sysvar::testFI::M20Stop) { MultiStop20(); MultiCount(); } }
+void MultiStop21() { multiOn[21]=0; @sysvar::testFI::M21State=0; }
+int MultiValid21() { return @sysvar::testFI::M21Value>=0 && @sysvar::testFI::M21Value<=200 && @sysvar::testFI::M21Ms>=0 && @sysvar::testFI::M21Ms<=600000; }
+void MultiArm21() { multiValue[21]=@sysvar::testFI::M21Value; multiUntil[21]=0; if(@sysvar::testFI::M21Ms>0) multiUntil[21]=timeNowInt64()+((int64)@sysvar::testFI::M21Ms)*1000000; multiOn[21]=1; @sysvar::testFI::M21State=1; }
+on sysvar_update sysvar::testFI::M21Apply { if(@sysvar::testFI::M21Apply) { if(FI_Allowed() && MultiValid21()) { MultiArm21(); @sysvar::testFI::MultiResult=1; } else @sysvar::testFI::MultiResult=-1; MultiCount(); } }
+on sysvar_update sysvar::testFI::M21Stop { if(@sysvar::testFI::M21Stop) { MultiStop21(); MultiCount(); } }
+void MultiResetAll() {
+ MultiStop0();
+ MultiStop1();
+ MultiStop2();
+ MultiStop3();
+ MultiStop4();
+ MultiStop5();
+ MultiStop6();
+ MultiStop7();
+ MultiStop8();
+ MultiStop9();
+ MultiStop10();
+ MultiStop11();
+ MultiStop12();
+ MultiStop13();
+ MultiStop14();
+ MultiStop15();
+ MultiStop16();
+ MultiStop17();
+ MultiStop18();
+ MultiStop19();
+ MultiStop20();
+ MultiStop21();
+ MultiCount(); }
+
+on sysvar_update sysvar::testFI::MultiApply {
+ int selected; if(!@sysvar::testFI::MultiApply) return; selected=0;
+ if(!FI_Allowed()) { @sysvar::testFI::MultiResult=-1; return; }
+ if(@sysvar::testFI::M0Select) { selected++; if(!MultiValid0()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M1Select) { selected++; if(!MultiValid1()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M2Select) { selected++; if(!MultiValid2()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M3Select) { selected++; if(!MultiValid3()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M4Select) { selected++; if(!MultiValid4()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M5Select) { selected++; if(!MultiValid5()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M6Select) { selected++; if(!MultiValid6()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M7Select) { selected++; if(!MultiValid7()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M8Select) { selected++; if(!MultiValid8()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M9Select) { selected++; if(!MultiValid9()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M10Select) { selected++; if(!MultiValid10()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M11Select) { selected++; if(!MultiValid11()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M12Select) { selected++; if(!MultiValid12()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M13Select) { selected++; if(!MultiValid13()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M14Select) { selected++; if(!MultiValid14()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M15Select) { selected++; if(!MultiValid15()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M16Select) { selected++; if(!MultiValid16()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M17Select) { selected++; if(!MultiValid17()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M18Select) { selected++; if(!MultiValid18()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M19Select) { selected++; if(!MultiValid19()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M20Select) { selected++; if(!MultiValid20()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(@sysvar::testFI::M21Select) { selected++; if(!MultiValid21()) { @sysvar::testFI::MultiResult=-1; return; } }
+ if(!selected) { @sysvar::testFI::MultiResult=-1; return; }
+ if(@sysvar::testFI::M0Select) MultiArm0();
+ if(@sysvar::testFI::M1Select) MultiArm1();
+ if(@sysvar::testFI::M2Select) MultiArm2();
+ if(@sysvar::testFI::M3Select) MultiArm3();
+ if(@sysvar::testFI::M4Select) MultiArm4();
+ if(@sysvar::testFI::M5Select) MultiArm5();
+ if(@sysvar::testFI::M6Select) MultiArm6();
+ if(@sysvar::testFI::M7Select) MultiArm7();
+ if(@sysvar::testFI::M8Select) MultiArm8();
+ if(@sysvar::testFI::M9Select) MultiArm9();
+ if(@sysvar::testFI::M10Select) MultiArm10();
+ if(@sysvar::testFI::M11Select) MultiArm11();
+ if(@sysvar::testFI::M12Select) MultiArm12();
+ if(@sysvar::testFI::M13Select) MultiArm13();
+ if(@sysvar::testFI::M14Select) MultiArm14();
+ if(@sysvar::testFI::M15Select) MultiArm15();
+ if(@sysvar::testFI::M16Select) MultiArm16();
+ if(@sysvar::testFI::M17Select) MultiArm17();
+ if(@sysvar::testFI::M18Select) MultiArm18();
+ if(@sysvar::testFI::M19Select) MultiArm19();
+ if(@sysvar::testFI::M20Select) MultiArm20();
+ if(@sysvar::testFI::M21Select) MultiArm21();
+ @sysvar::testFI::MultiResult=1; MultiCount(); }
+on timer multiTimer {
+ FI_CheckTimeouts();
+ if(multiOn[0] && multiUntil[0]>0 && timeNowInt64()>=multiUntil[0]) MultiStop0();
+ if(multiOn[1] && multiUntil[1]>0 && timeNowInt64()>=multiUntil[1]) MultiStop1();
+ if(multiOn[2] && multiUntil[2]>0 && timeNowInt64()>=multiUntil[2]) MultiStop2();
+ if(multiOn[3] && multiUntil[3]>0 && timeNowInt64()>=multiUntil[3]) MultiStop3();
+ if(multiOn[4] && multiUntil[4]>0 && timeNowInt64()>=multiUntil[4]) MultiStop4();
+ if(multiOn[5] && multiUntil[5]>0 && timeNowInt64()>=multiUntil[5]) MultiStop5();
+ if(multiOn[6] && multiUntil[6]>0 && timeNowInt64()>=multiUntil[6]) MultiStop6();
+ if(multiOn[7] && multiUntil[7]>0 && timeNowInt64()>=multiUntil[7]) MultiStop7();
+ if(multiOn[8] && multiUntil[8]>0 && timeNowInt64()>=multiUntil[8]) MultiStop8();
+ if(multiOn[9] && multiUntil[9]>0 && timeNowInt64()>=multiUntil[9]) MultiStop9();
+ if(multiOn[10] && multiUntil[10]>0 && timeNowInt64()>=multiUntil[10]) MultiStop10();
+ if(multiOn[11] && multiUntil[11]>0 && timeNowInt64()>=multiUntil[11]) MultiStop11();
+ if(multiOn[12] && multiUntil[12]>0 && timeNowInt64()>=multiUntil[12]) MultiStop12();
+ if(multiOn[13] && multiUntil[13]>0 && timeNowInt64()>=multiUntil[13]) MultiStop13();
+ if(multiOn[14] && multiUntil[14]>0 && timeNowInt64()>=multiUntil[14]) MultiStop14();
+ if(multiOn[15] && multiUntil[15]>0 && timeNowInt64()>=multiUntil[15]) MultiStop15();
+ if(multiOn[16] && multiUntil[16]>0 && timeNowInt64()>=multiUntil[16]) MultiStop16();
+ if(multiOn[17] && multiUntil[17]>0 && timeNowInt64()>=multiUntil[17]) MultiStop17();
+ if(multiOn[18] && multiUntil[18]>0 && timeNowInt64()>=multiUntil[18]) MultiStop18();
+ if(multiOn[19] && multiUntil[19]>0 && timeNowInt64()>=multiUntil[19]) MultiStop19();
+ if(multiOn[20] && multiUntil[20]>0 && timeNowInt64()>=multiUntil[20]) MultiStop20();
+ if(multiOn[21] && multiUntil[21]>0 && timeNowInt64()>=multiUntil[21]) MultiStop21();
+ MultiCount(); }
+long MultiValue0(long nominal) { if(multiOn[0] && multiUntil[0]>0 && timeNowInt64()>=multiUntil[0]) { MultiStop0(); MultiCount(); } if(multiOn[0]) nominal=multiValue[0]; @sysvar::testFI::M0Last=nominal; return nominal; }
+long MultiValue1(long nominal) { if(multiOn[1] && multiUntil[1]>0 && timeNowInt64()>=multiUntil[1]) { MultiStop1(); MultiCount(); } if(multiOn[1]) nominal=multiValue[1]; @sysvar::testFI::M1Last=nominal; return nominal; }
+long MultiValue2(long nominal) { if(multiOn[2] && multiUntil[2]>0 && timeNowInt64()>=multiUntil[2]) { MultiStop2(); MultiCount(); } if(multiOn[2]) nominal=multiValue[2]; @sysvar::testFI::M2Last=nominal; return nominal; }
+long MultiValue3(long nominal) { if(multiOn[3] && multiUntil[3]>0 && timeNowInt64()>=multiUntil[3]) { MultiStop3(); MultiCount(); } if(multiOn[3]) nominal=multiValue[3]; @sysvar::testFI::M3Last=nominal; return nominal; }
+long MultiValue4(long nominal) { if(multiOn[4] && multiUntil[4]>0 && timeNowInt64()>=multiUntil[4]) { MultiStop4(); MultiCount(); } if(multiOn[4]) nominal=multiValue[4]; @sysvar::testFI::M4Last=nominal; return nominal; }
+long MultiValue5(long nominal) { if(multiOn[5] && multiUntil[5]>0 && timeNowInt64()>=multiUntil[5]) { MultiStop5(); MultiCount(); } if(multiOn[5]) nominal=multiValue[5]; @sysvar::testFI::M5Last=nominal; return nominal; }
+long MultiValue6(long nominal) { if(multiOn[6] && multiUntil[6]>0 && timeNowInt64()>=multiUntil[6]) { MultiStop6(); MultiCount(); } if(multiOn[6]) nominal=multiValue[6]; @sysvar::testFI::M6Last=nominal; return nominal; }
+long MultiValue7(long nominal) { if(multiOn[7] && multiUntil[7]>0 && timeNowInt64()>=multiUntil[7]) { MultiStop7(); MultiCount(); } if(multiOn[7]) nominal=multiValue[7]; @sysvar::testFI::M7Last=nominal; return nominal; }
+long MultiValue8(long nominal) { if(multiOn[8] && multiUntil[8]>0 && timeNowInt64()>=multiUntil[8]) { MultiStop8(); MultiCount(); } if(multiOn[8]) nominal=multiValue[8]; @sysvar::testFI::M8Last=nominal; return nominal; }
+long MultiValue9(long nominal) { if(multiOn[9] && multiUntil[9]>0 && timeNowInt64()>=multiUntil[9]) { MultiStop9(); MultiCount(); } if(multiOn[9]) nominal=multiValue[9]; @sysvar::testFI::M9Last=nominal; return nominal; }
+long MultiValue10(long nominal) { if(multiOn[10] && multiUntil[10]>0 && timeNowInt64()>=multiUntil[10]) { MultiStop10(); MultiCount(); } if(multiOn[10]) nominal=multiValue[10]; @sysvar::testFI::M10Last=nominal; return nominal; }
+long MultiValue11(long nominal) { if(multiOn[11] && multiUntil[11]>0 && timeNowInt64()>=multiUntil[11]) { MultiStop11(); MultiCount(); } if(multiOn[11]) nominal=multiValue[11]; @sysvar::testFI::M11Last=nominal; return nominal; }
+long MultiValue12(long nominal) { if(multiOn[12] && multiUntil[12]>0 && timeNowInt64()>=multiUntil[12]) { MultiStop12(); MultiCount(); } if(multiOn[12]) nominal=multiValue[12]; @sysvar::testFI::M12Last=nominal; return nominal; }
+long MultiValue13(long nominal) { if(multiOn[13] && multiUntil[13]>0 && timeNowInt64()>=multiUntil[13]) { MultiStop13(); MultiCount(); } if(multiOn[13]) nominal=multiValue[13]; @sysvar::testFI::M13Last=nominal; return nominal; }
+long MultiValue14(long nominal) { if(multiOn[14] && multiUntil[14]>0 && timeNowInt64()>=multiUntil[14]) { MultiStop14(); MultiCount(); } if(multiOn[14]) nominal=multiValue[14]; @sysvar::testFI::M14Last=nominal; return nominal; }
+long MultiValue15(long nominal) { if(multiOn[15] && multiUntil[15]>0 && timeNowInt64()>=multiUntil[15]) { MultiStop15(); MultiCount(); } if(multiOn[15]) nominal=multiValue[15]; @sysvar::testFI::M15Last=nominal; return nominal; }
+long MultiValue16(long nominal) { if(multiOn[16] && multiUntil[16]>0 && timeNowInt64()>=multiUntil[16]) { MultiStop16(); MultiCount(); } if(multiOn[16]) nominal=multiValue[16]; @sysvar::testFI::M16Last=nominal; return nominal; }
+long MultiValue17(long nominal) { if(multiOn[17] && multiUntil[17]>0 && timeNowInt64()>=multiUntil[17]) { MultiStop17(); MultiCount(); } if(multiOn[17]) nominal=multiValue[17]; @sysvar::testFI::M17Last=nominal; return nominal; }
+long MultiValue18(long nominal) { if(multiOn[18] && multiUntil[18]>0 && timeNowInt64()>=multiUntil[18]) { MultiStop18(); MultiCount(); } if(multiOn[18]) nominal=multiValue[18]; @sysvar::testFI::M18Last=nominal; return nominal; }
+long MultiValue19(long nominal) { if(multiOn[19] && multiUntil[19]>0 && timeNowInt64()>=multiUntil[19]) { MultiStop19(); MultiCount(); } if(multiOn[19]) nominal=multiValue[19]; @sysvar::testFI::M19Last=nominal; return nominal; }
+long MultiValue20(long nominal) { if(multiOn[20] && multiUntil[20]>0 && timeNowInt64()>=multiUntil[20]) { MultiStop20(); MultiCount(); } if(multiOn[20]) nominal=multiValue[20]; @sysvar::testFI::M20Last=nominal; return nominal; }
+long MultiValue21(long nominal) { if(multiOn[21] && multiUntil[21]>0 && timeNowInt64()>=multiUntil[21]) { MultiStop21(); MultiCount(); } if(multiOn[21]) nominal=multiValue[21]; @sysvar::testFI::M21Last=nominal; return nominal; }

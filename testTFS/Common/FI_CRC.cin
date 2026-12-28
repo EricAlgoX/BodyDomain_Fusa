@@ -1,0 +1,27 @@
+/*@!Encoding:936*/
+// CRC contract for 0x120 (DLC 3): byte 0 CRC, byte 1 full counter byte,
+// byte 2 speed. Keep the Simulation node and its DemoCRC.cin unchanged.
+
+// CAN1: check the original producer, before any FI changes.
+byte CRC120_Raw(byte counterByte, byte speedByte)
+{
+  return DemoCrc8(counterByte, speedByte);
+}
+
+// CAN2: single replacement point for both FI transmit and MON receive.
+// Default CRC-8/SAE-J1850: poly 1D, init FF, xorout FF, MSB first.
+// Replace this body for a new downstream rule with the same frame layout.
+// Never use byte 0, the fault switch or a cached sender value as expected CRC.
+byte CRC120_Bus(byte counterByte, byte speedByte)
+{
+  return DemoCrc8(counterByte, speedByte);
+}
+
+// Preserve an existing bad CRC on unchanged upstream data. Otherwise encode
+// the final payload with the bus rule, even if only that rule has changed.
+byte CRC120_Forward(byte inCrc, byte inCounter, byte inSpeed, byte outCounter, byte outSpeed)
+{
+  if (inCounter == outCounter && inSpeed == outSpeed &&
+      inCrc != CRC120_Raw(inCounter, inSpeed)) return inCrc;
+  return CRC120_Bus(outCounter, outSpeed);
+}

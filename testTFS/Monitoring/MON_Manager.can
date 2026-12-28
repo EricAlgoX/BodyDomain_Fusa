@@ -3,8 +3,9 @@
 includes
 {
   #include "..\Common\DemoCRC.cin"
-  #include "Monitor_Integrity.cin"
+  #include "..\Common\FI_CRC.cin"
   #include "MON_Events.cin"
+  #include "Monitor_Integrity.cin"
 }
 variables
 {
@@ -51,11 +52,12 @@ on start
   MON_OpenEvents();
   wallStart = monitorWallSeconds();
   setTimer(clockProbe,10000);
-  if (@sysvar::testMode::SimMode == 0) startLogging("Logging");
+  MON_Logging();
 }
 on sysvar sysvar::testMode::SimMode
 {
   resetMonitor();
+  MON_Logging();
 }
 on message CAN1.0x000
 {

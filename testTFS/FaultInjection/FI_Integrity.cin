@@ -2,6 +2,11 @@
 // Sender state: advance relative to last transmitted counter, even after a jump.
 variables
 {
+  msTimer e2eTimer;
+  int demoStep;
+  byte demoFixed;
+  byte demoValue;
+  byte demoMask;
   int demoActive;
   int demoFault;
   int demoReady;
@@ -14,18 +19,110 @@ void FI_EndDemo()
 {
   if (demoActive) write("IntegrityDemo end mode=%d frames=%d",demoFault,demoCount);
   demoActive = 0;
+  cancelTimer(e2eTimer);
+  if (@sysvar::testFI::RcErr) @sysvar::testFI::RcErr = 0;
+  if (@sysvar::testFI::C120Err) @sysvar::testFI::C120Err = 0;
   if (@sysvar::testFI::E2EEnable) @sysvar::testFI::E2EEnable = 0;
+}
+
+void FI_StopCRC()
+{
+  if (demoActive && demoFault == 2) FI_EndDemo();
+  @sysvar::testFI::C120Err = 0;
+}
+
+void FI_ResetCRC()
+{
+  FI_StopCRC();
+  @sysvar::testFI::C120Calc = 1;
+  @sysvar::testFI::C120Check = 1;
+  @sysvar::testFI::C120Select = 1;
+  @sysvar::testFI::C120Fixed = 0;
+  @sysvar::testFI::C120Mask = 1;
+}
+
+on sysvar_update sysvar::testFI::C120Reset
+{
+  if (@sysvar::testFI::C120Reset) FI_ResetCRC();
+}
+
+on timer e2eTimer
+{
+  FI_EndDemo();
+}
+
+on sysvar sysvar::testFI::C120Select
+{
+  if (!@sysvar::testFI::C120Select) FI_StopCRC();
+}
+
+on sysvar sysvar::testFI::C120Err
+{
+  if (!@sysvar::testFI::C120Err)
+  {
+    if (demoActive && demoFault == 2) FI_EndDemo();
+    return;
+  }
+  if (!@sysvar::testFI::C120Select || !FI_Allowed() ||
+      (demoActive && demoFault != 2))
+  {
+    @sysvar::testFI::C120Err = 0;
+    write("CRCERR blocked: check selection, SIM mode and running counter test");
+    return;
+  }
+  if (!demoActive)
+  {
+    @sysvar::testFI::E2EMode = 2;
+    @sysvar::testFI::E2EEnable = 1;
+  }
+}
+
+on sysvar sysvar::testFI::RcErr
+{
+  if (!@sysvar::testFI::RcErr)
+  {
+    if (demoActive && demoFault != 2) FI_EndDemo();
+    return;
+  }
+  if (!FI_Allowed() || demoActive)
+  {
+    @sysvar::testFI::RcErr = 0;
+    write("RCERR rejected: check Master and running E2E test");
+    return;
+  }
+  @sysvar::testFI::E2EMode = @sysvar::testFI::RcJump;
+  @sysvar::testFI::E2EEnable = 1;
 }
 
 on sysvar sysvar::testFI::E2EEnable
 {
-  if (!@sysvar::testFI::E2EEnable || @sysvar::testMode::SimMode != 0)
+  if (!@sysvar::testFI::E2EEnable || !FI_Allowed())
   {
     FI_EndDemo();
     return;
   }
   demoFault = @sysvar::testFI::E2EMode;
   demoLimit = @sysvar::testFI::E2EFrames;
+  demoStep = 1;
+  if (demoFault != 2 && @sysvar::testFI::RcErr)
+  {
+    demoStep = @sysvar::testFI::RcStep;
+    demoLimit = @sysvar::testFI::RcFrames;
+    if (@sysvar::testFI::RcMs > 0) setTimer(e2eTimer,@sysvar::testFI::RcMs);
+  }
+  if (demoFault == 2)
+  {
+    if (!@sysvar::testFI::C120Select)
+    {
+      FI_EndDemo();
+      return;
+    }
+    demoFixed = @sysvar::testFI::C120Fixed;
+    demoMask = @sysvar::testFI::C120Mask;
+    demoValue = @sysvar::testFI::C120Value;
+    @sysvar::testFI::C120Err = 1;
+    if (@sysvar::testFI::C120Ms > 0) setTimer(e2eTimer,@sysvar::testFI::C120Ms);
+  }
   demoCount = 0;
   @sysvar::testFI::E2ESent = 0;
   demoActive = 1;
@@ -50,7 +147,7 @@ int FI_DemoFrame()
 byte FI_DemoCounter(int fault)
 {
   if (!demoReady) demoLast = 0;
-  else if (fault == 1) demoLast = (demoLast + 2) & 0x0F;
+  else if (fault == 1) demoLast = (demoLast + 1 + demoStep) & 0x0F;
   else if (fault != 0) demoLast = (demoLast + 1) & 0x0F;
   demoReady = 1;
   return demoLast;

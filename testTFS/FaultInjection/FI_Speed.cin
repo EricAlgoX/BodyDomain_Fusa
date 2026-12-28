@@ -26,14 +26,15 @@ void clearSpeed()
 
 int FI_ParameterValid(int v)
 {
-  if (sigTarget < 1 || sigTarget > 9 || v < 0) return 0;
+  if (sigTarget < 1 || sigTarget > 10 || v < 0) return 0;
+  if (sigTarget == 10) return v <= 200;
   if (sigTarget == 3) return v <= 2;
   return v <= 1;
 }
 
 on sysvar sysvar::testFI::SpeedEnable
 {
-  if (!@sysvar::testFI::SpeedEnable || @sysvar::testMode::SimMode != 0)
+  if (!@sysvar::testFI::SpeedEnable || !FI_Allowed())
   {
     clearSpeed();
     return;
@@ -79,10 +80,10 @@ on sysvar sysvar::testFI::SpeedValue
 // Only matching outgoing messages start the duration and count.
 int FI_BeginFrame(int messageId)
 {
-  if ((sigTarget < 2 && messageId != 0) ||
+  if (((sigTarget < 2 || sigTarget == 10) && messageId != 0) ||
       (sigTarget == 2 && messageId != 1) ||
       ((sigTarget == 3 || sigTarget == 4) && messageId != 3) ||
-      (sigTarget >= 5 && messageId != 5)) return 0;
+      (sigTarget >= 5 && sigTarget <= 9 && messageId != 5)) return 0;
   if (activeFI == 2 && duration > 0 && (timeNowInt64()-firstTick)/1000000 >= duration)
     clearSpeed();
   if (!activeFI || !@sysvar::testFI::SpeedEnable)

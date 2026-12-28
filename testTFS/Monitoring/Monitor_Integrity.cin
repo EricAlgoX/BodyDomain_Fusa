@@ -7,17 +7,74 @@ variables
   int demoRxStatus;
   long demoRcTotal;
   long demoCrcTotal;
+  long rawCrcTotal;
+}
+
+void MON_Clear120()
+{
+  @sysvar::testFI::C120Actual = -1;
+  @sysvar::testFI::C120Expected = -1;
+  sysSetVariableString("testFI","C120Verdict","--");
 }
 
 void DemoRxInit()
 {
   demoSynced = 0;
   demoRxStatus = 3;
+  MON_Clear120();
   demoRcTotal = 0;
   demoCrcTotal = 0;
+  rawCrcTotal = 0;
   @sysvar::testFI::E2EStatus = 3;
   @sysvar::testFI::RcErrors = 0;
   @sysvar::testFI::CrcErrors = 0;
+}
+
+// Independent reception. Check a complete payload only. No FI flags are read.
+int MON_Crc120(long busNo, byte actualCrc, byte expectedCrc)
+{
+  if (actualCrc == expectedCrc) return 1;
+  MON_Event("CRC120_ACTUAL",busNo,actualCrc);
+  MON_Event("CRC120_EXPECTED",busNo,expectedCrc);
+  if ((busNo == 1 && rawCrcTotal == 0) || (busNo == 2 && demoCrcTotal == 0))
+    write("CRC CAN%d 0x120 actual=0x%02X expected=0x%02X (details in Events CSV)",busNo,actualCrc,expectedCrc);
+  return 0;
+}
+
+int MON_CheckBus120(byte received, byte counterByte, byte speedByte)
+{
+  byte expectedCrc;
+  @sysvar::testFI::C120Actual = received;
+  if (!@sysvar::testFI::C120Check)
+  {
+    @sysvar::testFI::C120Expected = -1;
+    sysSetVariableString("testFI","C120Verdict","OFF");
+    return 1; // Keep counter monitoring active.
+  }
+  expectedCrc = CRC120_Bus(counterByte,speedByte);
+  @sysvar::testFI::C120Expected = expectedCrc;
+  if (!MON_Crc120(2,received,expectedCrc))
+  {
+    sysSetVariableString("testFI","C120Verdict","ERROR");
+    return 0;
+  }
+  sysSetVariableString("testFI","C120Verdict","PASS");
+  return 1;
+}
+
+on message CAN1.0x120
+{
+  if (this.dir != rx || @sysvar::testMode::SimMode != 0) return;
+  if (this.dlc != 3)
+  {
+    MON_Event("CRC120_BAD_DLC",1,this.dlc);
+    return;
+  }
+  if (!MON_Crc120(1,this.byte(0),CRC120_Raw(this.byte(1),this.byte(2))))
+  {
+    if (rawCrcTotal < 999999) rawCrcTotal++;
+    MON_Event("CRC120_RAW_ERRORS",1,rawCrcTotal);
+  }
 }
 
 on message IntegrityDemo
@@ -29,10 +86,12 @@ on message IntegrityDemo
   rxState = 0;
   if (this.dlc != 3)
   {
+    MON_Clear120();
+    MON_Event("CRC120_BAD_DLC",2,this.dlc);
     rxState = 3;
     demoSynced = 0;
   }
-  else if (this.byte(0) != DemoCrc8(this.byte(1),this.byte(2)))
+  else if (!MON_CheckBus120(this.byte(0),this.byte(1),this.byte(2)))
   {
     rxState = 2;
     demoSynced = 0;
@@ -52,7 +111,7 @@ on message IntegrityDemo
     demoSynced = 1;
   }
   if (rxState != demoRxStatus)
-    write("Doors IntegrityDemo: status=%d RCERR=%d CRCERR=%d",rxState,demoRcTotal,demoCrcTotal);
+    write("MON CAN2 IntegrityDemo: status=%d RCERR=%d CRCERR=%d",rxState,demoRcTotal,demoCrcTotal);
   demoRxStatus = rxState;
   @sysvar::testFI::E2EStatus = rxState;
 }
