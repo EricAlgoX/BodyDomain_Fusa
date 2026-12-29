@@ -4,6 +4,7 @@ includes
 {
   #include "..\Common\DemoCRC.cin"
   #include "FI_Speed.cin"
+  #include "FI_Multi.cin"
   #include "FI_Block.cin"
   #include "FI_Window.cin"
   #include "FI_Integrity.cin"
@@ -27,6 +28,7 @@ variables
 
 void FI_ResetAll()
 {
+  MultiResetAll();
   cancelTimer(cycleTimer);
   FI_EndDemo();
   clearSpeed();
@@ -36,6 +38,8 @@ void FI_ResetAll()
 }
 on start
 {
+  setTimerCyclic(multiTimer,10);
+  @sysvar::testFI::MultiReady=1;
   FI_ResetAll();
   @sysvar::testFI::FrameCount = 0;
   @sysvar::testFI::BlockedCount = 0;
@@ -64,8 +68,11 @@ void FI_EmitStatus()
   busStatus.byte(1) = inputSpeed;
   if (FI_BeginFrame(0))
   {
-    busStatus.IgnitionStatus = FI_ApplyIgnition(inputIgnition & 1);
+    if (sigTarget == 10) busStatus.Velocity = parameterValue;
+    else busStatus.IgnitionStatus = FI_ApplyIgnition(inputIgnition & 1);
   }
+  busStatus.byte(0) = (busStatus.byte(0) & 254) | ((MultiValue0((busStatus.byte(0) >> 0) & 1) << 0) & 1);
+  busStatus.byte(1) = (busStatus.byte(1) & 0) | ((MultiValue1((busStatus.byte(1) >> 0) & 255) << 0) & 255);
   output(busStatus);
   @sysvar::testFI::TxSpeed = busStatus.Velocity;
 }
@@ -110,6 +117,7 @@ on message CAN1.0x001
   busLock.CAN = 2;
   busLock.byte(0) = this.byte(0);
   if (FI_BeginFrame(1)) busLock.LockRequest = parameterValue;
+  busLock.byte(0) = (busLock.byte(0) & 254) | ((MultiValue2((busLock.byte(0) >> 0) & 1) << 0) & 1);
   output(busLock);
 }
 void FI_OutputWindow(byte req)
@@ -122,6 +130,8 @@ void FI_OutputWindow(byte req)
     if (sigTarget == 4) busWindow.PinchDetected = parameterValue;
     else busWindow.WindowRequest = parameterValue;
   }
+  busWindow.byte(0) = (busWindow.byte(0) & 252) | ((MultiValue4((busWindow.byte(0) >> 0) & 3) << 0) & 3);
+  busWindow.byte(0) = (busWindow.byte(0) & 251) | ((MultiValue5((busWindow.byte(0) >> 2) & 1) << 2) & 4);
   output(busWindow);
 }
 on message CAN1.0x003
@@ -141,6 +151,7 @@ on message CAN1.0x120
   fault = FI_DemoFrame();
   busDemo.CAN = 2;
   busDemo.byte(2) = this.byte(2);
+  busDemo.byte(2) = (busDemo.byte(2) & 0) | ((MultiValue21((busDemo.byte(2) >> 0) & 255) << 0) & 255);
   // Maintain a continuous output counter after an injected repeat or jump.
   if (!demoReady)
   {
@@ -149,7 +160,7 @@ on message CAN1.0x120
     busDemo.byte(1) = this.byte(1);
   }
   else busDemo.byte(1) = FI_DemoCounter(fault);
-  if (busDemo.byte(1) == this.byte(1)) busDemo.byte(0) = this.byte(0);
+  if (busDemo.byte(1) == this.byte(1) && busDemo.byte(2) == this.byte(2)) busDemo.byte(0) = this.byte(0);
   else busDemo.byte(0) = DemoCrc8(busDemo.byte(1),busDemo.byte(2));
   if (fault == 2) busDemo.byte(0) = busDemo.byte(0) ^ 1;
   output(busDemo);
@@ -159,6 +170,7 @@ on message CAN2.0x002
   if (this.dir != rx || this.dlc != 1 || @sysvar::testMode::SimMode != 0) return;
   returnLock.CAN = 1;
   returnLock.byte(0) = this.byte(0);
+  returnLock.byte(0) = (returnLock.byte(0) & 254) | ((MultiValue3((returnLock.byte(0) >> 0) & 1) << 0) & 1);
   output(returnLock);
 }
 on message CAN2.0x004
@@ -166,6 +178,8 @@ on message CAN2.0x004
   if (this.dir != rx || this.dlc != 1 || @sysvar::testMode::SimMode != 0) return;
   returnWindow.CAN = 1;
   returnWindow.byte(0) = this.byte(0);
+  returnWindow.byte(0) = (returnWindow.byte(0) & 240) | ((MultiValue6((returnWindow.byte(0) >> 0) & 15) << 0) & 15);
+  returnWindow.byte(0) = (returnWindow.byte(0) & 239) | ((MultiValue7((returnWindow.byte(0) >> 4) & 1) << 4) & 16);
   output(returnWindow);
 }
 
@@ -182,6 +196,11 @@ on message CAN1.0x005
     if (parameterValue) busContacts.byte(0) = this.byte(0) | bitMask;
     else busContacts.byte(0) = this.byte(0) & (0xFF ^ bitMask);
   }
+  busContacts.byte(0) = (busContacts.byte(0) & 254) | ((MultiValue8((busContacts.byte(0) >> 0) & 1) << 0) & 1);
+  busContacts.byte(0) = (busContacts.byte(0) & 253) | ((MultiValue9((busContacts.byte(0) >> 1) & 1) << 1) & 2);
+  busContacts.byte(0) = (busContacts.byte(0) & 251) | ((MultiValue10((busContacts.byte(0) >> 2) & 1) << 2) & 4);
+  busContacts.byte(0) = (busContacts.byte(0) & 247) | ((MultiValue11((busContacts.byte(0) >> 3) & 1) << 3) & 8);
+  busContacts.byte(0) = (busContacts.byte(0) & 239) | ((MultiValue12((busContacts.byte(0) >> 4) & 1) << 4) & 16);
   output(busContacts);
 }
 
@@ -190,5 +209,13 @@ on message CAN2.0x006
   if (this.dir != rx || this.dlc != 1 || @sysvar::testMode::SimMode != 0) return;
   returnDoors.CAN = 1;
   returnDoors.byte(0) = this.byte(0);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 254) | ((MultiValue13((returnDoors.byte(0) >> 0) & 1) << 0) & 1);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 253) | ((MultiValue14((returnDoors.byte(0) >> 1) & 1) << 1) & 2);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 251) | ((MultiValue15((returnDoors.byte(0) >> 2) & 1) << 2) & 4);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 247) | ((MultiValue16((returnDoors.byte(0) >> 3) & 1) << 3) & 8);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 239) | ((MultiValue17((returnDoors.byte(0) >> 4) & 1) << 4) & 16);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 223) | ((MultiValue18((returnDoors.byte(0) >> 5) & 1) << 5) & 32);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 191) | ((MultiValue19((returnDoors.byte(0) >> 6) & 1) << 6) & 64);
+  returnDoors.byte(0) = (returnDoors.byte(0) & 127) | ((MultiValue20((returnDoors.byte(0) >> 7) & 1) << 7) & 128);
   output(returnDoors);
 }
