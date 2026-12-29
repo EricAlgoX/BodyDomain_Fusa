@@ -53,6 +53,17 @@ BO_ 6 DoorFeedback: 1 Doors
  SG_ LockInhibit : 6|1@1+ (1,0) [0|1] "" Console
  SG_ DoorAjarWarning : 7|1@1+ (1,0) [0|1] "" Console
 
+BO_ 289 SWM_LightReq_01: 3 Engine
+ SG_ CRC8 : 0|8@1+ (1,0) [0|255] "" Doors
+ SG_ AliveCounter : 8|4@1+ (1,0) [0|15] "" Doors
+ SG_ LowBeamSwSts : 16|1@1+ (1,0) [0|1] "" Doors
+BO_ 290 BCM_LightSts_01: 1 Doors
+ SG_ LowBeamLeftSts : 0|1@1+ (1,0) [0|1] "" Console
+ SG_ LowBeamRightSts : 1|1@1+ (1,0) [0|1] "" Console
+ SG_ LowBeamSwFault : 2|1@1+ (1,0) [0|1] "" Console
+ SG_ LightDtcStored : 3|1@1+ (1,0) [0|1] "" Console
+ SG_ LightValid : 4|1@1+ (1,0) [0|1] "" Console
+
 BO_ 288 IntegrityDemo: 3 Engine
  SG_ DemoCRC : 0|8@1+ (1,0) [0|255] "" Doors
  SG_ DemoCounter : 8|4@1+ (1,0) [0|15] "" Doors

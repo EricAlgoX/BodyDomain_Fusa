@@ -9,11 +9,15 @@ variables
   message RawEngineStatus rawStatus;
   message RawIntegrityDemo rawDemo;
   msTimer engineTick;
+  msTimer swmTick;
+  message RawSWM_LightReq_01 swmTx;
+  byte swmCount;
   byte rolling;
 }
 on start
 {
   setTimerCyclic(engineTick,100);
+  setTimerCyclic(swmTick,20);
 }
 on timer engineTick
 {
@@ -28,4 +32,15 @@ on timer engineTick
   rawDemo.byte(0) = DemoCrc8(rolling,rawDemo.byte(2));
   output(rawDemo);
   rolling = (rolling + 1) & 0x0F;
+}
+
+on timer swmTick
+{
+  if (@sysvar::testMode::SimMode) return;
+  swmTx.CAN = 1;
+  swmTx.byte(1) = swmCount;
+  swmTx.byte(2) = @sysvar::BodyView::Low;
+  swmTx.byte(0) = DemoCrc8(swmCount,swmTx.byte(2));
+  output(swmTx);
+  swmCount = (swmCount + 1) & 15;
 }

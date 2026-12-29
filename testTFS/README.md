@@ -41,4 +41,6 @@ BodyFI_020.blf 及 Events_20261220_225420.csv 中，CAN1 正常车速 10，CAN2 
 
 车窗防夹仿真见[工程学习教程第 11 节](工程学习教程.md)。车辆仿真面板设置模拟障碍，信号异常第 1 页的 04 可覆盖 PinchDetected。0x004 回传位置和上次防夹反馈。
 
-Body1080.cfg 默认使用[车辆仿真 Plus](Panels/VehicleSimulationPlus.xvp)。[早期布局示意](Test%20Files/BodyViewPreview.png)与[第 13 节](工程学习教程.md)说明了测试信号和本地演示的区别。四门与尾门已接入总线，详见[第 14 节](工程学习教程.md)。底部最后两页仅驱动本地显示，不参与车身功能判定。[HTML 原型](Test%20Files/VehicleDesign.html)仍可独立打开。
+Body1080.cfg 默认使用[车辆仿真 Plus](Panels/VehicleSimulationPlus.xvp)。[早期布局示意](Test%20Files/BodyViewPreview.png)与[第 13 节](工程学习教程.md)说明了测试信号和本地演示的区别。四门与尾门已接入总线，详见[第 14 节](工程学习教程.md)。近光已接入总线，其他灯光、镜面及雨刮仅演示。[HTML 原型](Test%20Files/VehicleDesign.html)仍可独立打开。
+
+[近光灯仿真接口](近光灯仿真接口.md) 说明 0x121、0x122、网关转发和故障恢复。近光请求必须由故障注入网关持续转发，未配置 0x121 路由时会超时。

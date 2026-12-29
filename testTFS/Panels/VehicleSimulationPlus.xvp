@@ -318,7 +318,7 @@
       <Property Name="Name">StaticTextControl333</Property>
       <Property Name="Size">148, 20</Property>
       <Property Name="Location">16, 230</Property>
-      <Property Name="Text">照明与信号 · 演示</Property>
+      <Property Name="Text">近光反馈 / 其他演示</Property>
       <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
       <Property Name="ForeColor">71, 96, 115</Property>
       <Property Name="BackColor">247, 249, 251</Property>
@@ -705,9 +705,94 @@
       <Object Type="Vector.CANalyzer.Panels.Design.VectorTabPage, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="VectorTabPage3" Children="Controls" ControlName="VectorTabPage3">
         <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl403" Children="Controls" ControlName="StaticTextControl403">
           <Property Name="Name">StaticTextControl403</Property>
-          <Property Name="Size">566, 22</Property>
+          <Property Name="Size">130, 23</Property>
           <Property Name="Location">12, 4</Property>
-          <Property Name="Text">  仅作外观演示    ·    不发送 CAN 报文，点击开关切换状态</Property>
+          <Property Name="Text">近光反馈 · CAN2</Property>
+          <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
+          <Property Name="ForeColor">99, 81, 43</Property>
+          <Property Name="BackColor">247, 242, 227</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.LCDControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="LCDControl819" ControlName="LCDControl819">
+          <Property Name="Name">LCDControl819</Property>
+          <Property Name="Size">27, 23</Property>
+          <Property Name="Location">549, 4</Property>
+          <Property Name="NumberIntDigits">1</Property>
+          <Property Name="DecimalPlaces">0</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LightDtcStored;1;;;-1;;;;</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl818" Children="Controls" ControlName="StaticTextControl818">
+          <Property Name="Name">StaticTextControl818</Property>
+          <Property Name="Size">56, 23</Property>
+          <Property Name="Location">492, 4</Property>
+          <Property Name="Text">历史</Property>
+          <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
+          <Property Name="ForeColor">99, 81, 43</Property>
+          <Property Name="BackColor">247, 242, 227</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.LCDControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="LCDControl817" ControlName="LCDControl817">
+          <Property Name="Name">LCDControl817</Property>
+          <Property Name="Size">27, 23</Property>
+          <Property Name="Location">462, 4</Property>
+          <Property Name="NumberIntDigits">1</Property>
+          <Property Name="DecimalPlaces">0</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LowBeamSwFault;1;;;-1;;;;</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl816" Children="Controls" ControlName="StaticTextControl816">
+          <Property Name="Name">StaticTextControl816</Property>
+          <Property Name="Size">56, 23</Property>
+          <Property Name="Location">405, 4</Property>
+          <Property Name="Text">故障</Property>
+          <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
+          <Property Name="ForeColor">99, 81, 43</Property>
+          <Property Name="BackColor">247, 242, 227</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.LCDControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="LCDControl815" ControlName="LCDControl815">
+          <Property Name="Name">LCDControl815</Property>
+          <Property Name="Size">27, 23</Property>
+          <Property Name="Location">375, 4</Property>
+          <Property Name="NumberIntDigits">1</Property>
+          <Property Name="DecimalPlaces">0</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LightValid;1;;;-1;;;;</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl814" Children="Controls" ControlName="StaticTextControl814">
+          <Property Name="Name">StaticTextControl814</Property>
+          <Property Name="Size">56, 23</Property>
+          <Property Name="Location">318, 4</Property>
+          <Property Name="Text">有效</Property>
+          <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
+          <Property Name="ForeColor">99, 81, 43</Property>
+          <Property Name="BackColor">247, 242, 227</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.LCDControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="LCDControl813" ControlName="LCDControl813">
+          <Property Name="Name">LCDControl813</Property>
+          <Property Name="Size">27, 23</Property>
+          <Property Name="Location">288, 4</Property>
+          <Property Name="NumberIntDigits">1</Property>
+          <Property Name="DecimalPlaces">0</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LowBeamRightSts;1;;;-1;;;;</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl812" Children="Controls" ControlName="StaticTextControl812">
+          <Property Name="Name">StaticTextControl812</Property>
+          <Property Name="Size">56, 23</Property>
+          <Property Name="Location">231, 4</Property>
+          <Property Name="Text">右灯</Property>
+          <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
+          <Property Name="ForeColor">99, 81, 43</Property>
+          <Property Name="BackColor">247, 242, 227</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.LCDControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="LCDControl811" ControlName="LCDControl811">
+          <Property Name="Name">LCDControl811</Property>
+          <Property Name="Size">27, 23</Property>
+          <Property Name="Location">201, 4</Property>
+          <Property Name="NumberIntDigits">1</Property>
+          <Property Name="DecimalPlaces">0</Property>
+          <Property Name="SymbolConfiguration">6;16;testNS;;;LowBeamLeftSts;1;;;-1;;;;</Property>
+        </Object>
+        <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl810" Children="Controls" ControlName="StaticTextControl810">
+          <Property Name="Name">StaticTextControl810</Property>
+          <Property Name="Size">56, 23</Property>
+          <Property Name="Location">144, 4</Property>
+          <Property Name="Text">左灯</Property>
           <Property Name="Font">Microsoft YaHei UI, 9pt</Property>
           <Property Name="ForeColor">99, 81, 43</Property>
           <Property Name="BackColor">247, 242, 227</Property>

@@ -53,6 +53,11 @@ BO_ 6 RawDoorFeedback: 1 RawDoors
  SG_ RawLockInhibit : 6|1@1+ (1,0) [0|1] "" RawConsole
  SG_ RawDoorAjarWarning : 7|1@1+ (1,0) [0|1] "" RawConsole
 
+BO_ 289 RawSWM_LightReq_01: 3 RawEngine
+ SG_ RawCRC8 : 0|8@1+ (1,0) [0|255] "" RawDoors
+ SG_ RawAliveCounter : 8|4@1+ (1,0) [0|15] "" RawDoors
+ SG_ RawLowBeamSwSts : 16|1@1+ (1,0) [0|1] "" RawDoors
+
 BO_ 288 RawIntegrityDemo: 3 RawEngine
  SG_ RawDemoCRC : 0|8@1+ (1,0) [0|255] "" RawDoors
  SG_ RawDemoCounter : 8|4@1+ (1,0) [0|15] "" RawDoors

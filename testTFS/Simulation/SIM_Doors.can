@@ -1,4 +1,9 @@
 /*@!Encoding:936*/
+includes
+{
+  #include "..\Common\DemoCRC.cin"
+  #include "LightReceiver.cin"
+}
 // CAN2 simulated DUT. Only bus frames drive its decisions.
 variables
 {
@@ -50,6 +55,7 @@ void resetWatchdog()
 {
   cancelTimer(engineWatchdog);
   cancelTimer(contactsWatch);
+  resetLightRx();
   contactValid = 0;
   contactRecovery = 0;
   contactLost = 0;

@@ -23,7 +23,8 @@ void bvRefresh()
   @sysvar::BodyView::RightFront = @sysvar::testNS::SeenFR + 2 * @sysvar::BodyView::MirrorR;
   @sysvar::BodyView::MirrorState = @sysvar::BodyView::MirrorL + 2 * @sysvar::BodyView::MirrorR;
   @sysvar::BodyView::WindowTile = @sysvar::testNS::WindowState + 16 * @sysvar::testNS::PinchResponse;
-  beamCode = @sysvar::BodyView::Low + 2 * @sysvar::BodyView::High;
+  beamCode = 2 * @sysvar::BodyView::High;
+  if (@sysvar::testNS::LowBeamLeftSts && @sysvar::testNS::LowBeamRightSts) beamCode = 1;
   if (beamCode > 2) beamCode = 2;
   turnCode = @sysvar::BodyView::Left + 2 * @sysvar::BodyView::Right;
   if (@sysvar::BodyView::Hazard) turnCode = 3;
