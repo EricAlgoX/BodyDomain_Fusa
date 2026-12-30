@@ -1,0 +1,88 @@
+/*@!Encoding:936*/
+// Teaching receiver. No access to switch input or gateway mode.
+variables
+{
+  message BCM_LightSts_01 lightTx;
+  msTimer lightWatch;
+  int lightLast;
+  int lightBad;
+  int lightGood;
+  int lightFault;
+  int lightStored;
+  int lightState;
+  int lightUsable;
+}
+void reportLight()
+{
+  @sysvar::testNS::LowBeamLeftSts = lightState;
+  @sysvar::testNS::LowBeamRightSts = lightState;
+  @sysvar::testNS::LowBeamSwFault = lightFault;
+  @sysvar::testNS::LightDtcStored = lightStored;
+  @sysvar::testNS::LightValid = lightUsable;
+  if (@sysvar::testMode::SimMode) return;
+  lightTx.CAN = 2;
+  lightTx.byte(0) = 3 * lightState + 4 * lightFault + 8 * lightStored + 16 * lightUsable;
+  output(lightTx);
+}
+void resetLightRx()
+{
+  cancelTimer(lightWatch);
+  lightLast = -1;
+  lightGood = 0;
+  lightBad = 0;
+  lightUsable = 0;
+  @sysvar::testNS::LightCrcBad = 0;
+  @sysvar::testNS::LightRcBad = 0;
+  reportLight();
+  if (!@sysvar::testMode::SimMode) setTimer(lightWatch,100);
+}
+on timer lightWatch
+{
+  if (@sysvar::testMode::SimMode) return;
+  lightLast = -1;
+  lightGood = 0;
+  lightUsable = 0;
+  lightFault = 1;
+  lightStored = 1;
+  reportLight();
+  setTimer(lightWatch,100);
+}
+on message CAN2.0x121
+{
+  int badCrc;
+  int badRc;
+  if (this.dir != rx || @sysvar::testMode::SimMode) return;
+  if (this.dlc != 3) { lightGood = 0; return; }
+  cancelTimer(lightWatch);
+  setTimer(lightWatch,100);
+  badCrc = this.byte(0) != DemoCrc8(this.byte(1),this.byte(2));
+  badRc = this.byte(1)>15 || (lightLast >= 0 && this.byte(1) != ((lightLast+1)&15));
+  lightLast = this.byte(1) & 15;
+  @sysvar::testNS::LightCrcBad = badCrc;
+  @sysvar::testNS::LightRcBad = badRc;
+  if (badCrc || badRc || this.byte(2)>1)
+  {
+    lightUsable = 0;
+    lightGood = 0;
+    if (lightBad < 3) lightBad++;
+    if (lightBad >= 3) { lightFault = 1; lightStored = 1; }
+  }
+  else
+  {
+    lightBad = 0;
+    if (lightGood < 3) lightGood++;
+    if (lightGood >= 3) lightFault = 0;
+    if (!lightFault) { lightState = this.byte(2); lightUsable = 1; }
+  }
+  reportLight();
+}
+on sysvar sysvar::testNS::ClearLightDtc
+{
+  if (!@sysvar::testNS::ClearLightDtc) return;
+  @sysvar::testNS::ClearLightDtc = 0;
+  if (!@sysvar::testMode::SimMode && !lightFault && lightUsable)
+  {
+    lightStored = 0;
+    reportLight();
+  }
+}

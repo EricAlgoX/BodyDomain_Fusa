@@ -1,0 +1,57 @@
+/*@!Encoding:936*/
+// Sender state: advance relative to last transmitted counter, even after a jump.
+variables
+{
+  int demoActive;
+  int demoFault;
+  int demoReady;
+  byte demoLast;
+  long demoLimit;
+  long demoCount;
+}
+
+void FI_EndDemo()
+{
+  if (demoActive) write("IntegrityDemo end mode=%d frames=%d",demoFault,demoCount);
+  demoActive = 0;
+  if (@sysvar::testFI::E2EEnable) @sysvar::testFI::E2EEnable = 0;
+}
+
+on sysvar sysvar::testFI::E2EEnable
+{
+  if (!@sysvar::testFI::E2EEnable || @sysvar::testMode::SimMode != 0)
+  {
+    FI_EndDemo();
+    return;
+  }
+  demoFault = @sysvar::testFI::E2EMode;
+  demoLimit = @sysvar::testFI::E2EFrames;
+  demoCount = 0;
+  @sysvar::testFI::E2ESent = 0;
+  demoActive = 1;
+  write("IntegrityDemo armed mode=%d limit=%d",demoFault,demoLimit);
+}
+
+on sysvar sysvar::testFI::E2EMode
+{
+  if (demoActive && demoFault != @sysvar::testFI::E2EMode) FI_EndDemo();
+}
+
+// -1 = normal frame. Always establish a valid baseline first.
+int FI_DemoFrame()
+{
+  if (!demoReady || !demoActive || !@sysvar::testFI::E2EEnable) return -1;
+  demoCount++;
+  if (demoCount <= 999999) @sysvar::testFI::E2ESent = demoCount;
+  if (demoLimit > 0 && demoCount >= demoLimit) FI_EndDemo();
+  return demoFault;
+}
+
+byte FI_DemoCounter(int fault)
+{
+  if (!demoReady) demoLast = 0;
+  else if (fault == 1) demoLast = (demoLast + 2) & 0x0F;
+  else if (fault != 0) demoLast = (demoLast + 1) & 0x0F;
+  demoReady = 1;
+  return demoLast;
+}

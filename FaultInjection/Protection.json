@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "dbc_sha256": "790323978d18f10e49d7b5e27a75a12d0f3608b8f50af6e83ced6565b6768b5d",
+  "directions": {
+    "DoorContacts": 1,
+    "DoorFeedback": 2,
+    "SWM_LightReq_01": 1,
+    "IntegrityDemo": 1,
+    "WindowState": 2,
+    "WindowRq": 1,
+    "LockingState": 2,
+    "LockingRq": 1,
+    "EngineStatus": 1
+  },
+  "rules": [
+    {
+      "message": "IntegrityDemo",
+      "channel": 1,
+      "crc_field": "DemoCRC",
+      "algorithm": "CRC-8/SAE-J1850",
+      "coverage": "1-2",
+      "zero_crc": false,
+      "prefix": "",
+      "suffix": "",
+      "counter": "DemoCounter",
+      "minimum": 0,
+      "maximum": 15,
+      "poly": "",
+      "init": "",
+      "xorout": "",
+      "refin": false,
+      "refout": false,
+      "initial_counter": ""
+    },
+    {
+      "message": "SWM_LightReq_01",
+      "channel": 1,
+      "crc_field": "CRC8",
+      "algorithm": "CRC-8/SAE-J1850",
+      "coverage": "1-2",
+      "zero_crc": false,
+      "prefix": "",
+      "suffix": "",
+      "counter": "AliveCounter",
+      "minimum": 0,
+      "maximum": 15,
+      "poly": "",
+      "init": "",
+      "xorout": "",
+      "refin": false,
+      "refout": false,
+      "initial_counter": ""
+    }
+  ]
+}

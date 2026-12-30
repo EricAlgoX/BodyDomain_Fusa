@@ -1,0 +1,33 @@
+/*@!Encoding:936*/
+// FAULT INJECTION - latest nonzero request wins. No CAN transmission.
+variables
+{
+  byte PendingWinReq;
+  msTimer tmrFIDelay;
+}
+
+int FI_DeferWindow(byte req)
+{
+  if (!@sysvar::testFI::FIDelay_Enable || @sysvar::testFI::FIDelay_ms <= 0)
+  {
+    cancelTimer(tmrFIDelay);
+    return 0;
+  }
+  if ((req & 3) == 0 && isTimerActive(tmrFIDelay)) return 1;
+  cancelTimer(tmrFIDelay);
+  PendingWinReq = req;
+  setTimer(tmrFIDelay, @sysvar::testFI::FIDelay_ms);
+  return 1;
+}
+
+void FI_ClearWindow()
+{
+  cancelTimer(tmrFIDelay);
+  @sysvar::testFI::FIDelay_Enable = 0;
+}
+
+on sysvar sysvar::testFI::FIDelay_Enable
+{
+  if (!@sysvar::testFI::FIDelay_Enable) cancelTimer(tmrFIDelay);
+}
+
