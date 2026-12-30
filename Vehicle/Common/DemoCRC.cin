@@ -1,0 +1,16 @@
+/*@!Encoding:936*/
+// Teaching frame, not an AUTOSAR profile. CRC-8/SAE-J1850 over bytes 1,2.
+byte DemoCrc8(byte b1, byte b2)
+{
+  byte reg8;
+  int i;
+  reg8 = 0xFF;
+  for (i=0; i<16; i++)
+  {
+    if (i==0) reg8 = reg8 ^ b1;
+    if (i==8) reg8 = reg8 ^ b2;
+    if (reg8 & 0x80) reg8 = ((reg8 << 1) ^ 0x1D) & 0xFF;
+    else reg8 = (reg8 << 1) & 0xFF;
+  }
+  return reg8 ^ 0xFF;
+}
