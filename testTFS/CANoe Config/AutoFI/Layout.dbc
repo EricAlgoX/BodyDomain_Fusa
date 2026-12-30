@@ -1,0 +1,100 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: Console Doors Engine
+
+
+BO_ 5 DoorContacts: 1 Console
+ SG_ DoorFL : 0|1@1+ (1,0) [0|1] "" Doors
+ SG_ DoorFR : 1|1@1+ (1,0) [0|1] "" Doors
+ SG_ DoorRL : 2|1@1+ (1,0) [0|1] "" Doors
+ SG_ DoorRR : 3|1@1+ (1,0) [0|1] "" Doors
+ SG_ TailgateOpen : 4|1@1+ (1,0) [0|1] "" Doors
+
+BO_ 6 DoorFeedback: 1 Doors
+ SG_ SeenFL : 0|1@1+ (1,0) [0|1] "" Console
+ SG_ SeenFR : 1|1@1+ (1,0) [0|1] "" Console
+ SG_ SeenRL : 2|1@1+ (1,0) [0|1] "" Console
+ SG_ SeenRR : 3|1@1+ (1,0) [0|1] "" Console
+ SG_ SeenTailgate : 4|1@1+ (1,0) [0|1] "" Console
+ SG_ ContactsValid : 5|1@1+ (1,0) [0|1] "" Console
+ SG_ LockInhibit : 6|1@1+ (1,0) [0|1] "" Console
+ SG_ DoorAjarWarning : 7|1@1+ (1,0) [0|1] "" Console
+
+BO_ 289 SWM_LightReq_01: 3 Engine
+ SG_ CRC8 : 0|8@1+ (1,0) [0|255] "" Doors
+ SG_ AliveCounter : 8|4@1+ (1,0) [0|15] "" Doors
+ SG_ LowBeamSwSts : 16|1@1+ (1,0) [0|1] "" Doors
+BO_ 290 BCM_LightSts_01: 1 Doors
+ SG_ LowBeamLeftSts : 0|1@1+ (1,0) [0|1] "" Console
+ SG_ LowBeamRightSts : 1|1@1+ (1,0) [0|1] "" Console
+ SG_ LowBeamSwFault : 2|1@1+ (1,0) [0|1] "" Console
+ SG_ LightDtcStored : 3|1@1+ (1,0) [0|1] "" Console
+ SG_ LightValid : 4|1@1+ (1,0) [0|1] "" Console
+
+BO_ 288 IntegrityDemo: 3 Engine
+ SG_ DemoCRC : 0|8@1+ (1,0) [0|255] "" Doors
+ SG_ DemoCounter : 8|4@1+ (1,0) [0|15] "" Doors
+ SG_ DemoSpeed : 16|8@1+ (1,0) [0|200] "km/h" Doors
+
+BO_ 4 WindowState: 1 Doors
+ SG_ WindowPosition : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ PinchResponse : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 3 WindowRq: 1 Console
+ SG_ WindowRequest : 0|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ PinchDetected : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2 LockingState: 1 Doors
+ SG_ LockState : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 1 LockingRq: 1 Console
+ SG_ LockRequest : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 0 EngineStatus: 2 Engine
+ SG_ Velocity : 8|8@1+ (1,0) [0|200] "" Vector__XXX
+ SG_ IgnitionStatus : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+
+
+
+
+BA_DEF_  "BusType" STRING ;
+BA_DEF_DEF_  "BusType" "";
+VAL_ 4 WindowPosition 15 "Rolled Down" 0 "Rolled Up" ;
+VAL_ 3 WindowRequest 2 "Roll Window Down" 1 "Roll Window Up" 0 "Nothing" ;
+VAL_ 2 LockState 1 "Unlocked" 0 "Locked" ;
+VAL_ 1 LockRequest 1 "Request to Unlock" 0 "Request to Lock" ;
+VAL_ 0 IgnitionStatus 1 "Engine On" 0 "Engine Off" ;
+
