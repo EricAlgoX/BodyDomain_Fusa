@@ -200,6 +200,14 @@ on sysvar sysvar::AutoFI::P7Timeout {
 on sysvar sysvar::AutoFI::S20State {
   afLog("0x001 S20 STATE",@this,@sysvar::AutoFI::S20Value);
 }
+on message CAN1.0x000 {
+  if(this.dir!=rx || this.dlc!=2 || this.FDF) return;
+  @sysvar::MON::RawSpeed=this.byte(1);
+}
+on message CAN2.0x000 {
+  if(this.dir!=rx || this.dlc!=2 || this.FDF) return;
+  @sysvar::MON::BusSpeed=this.byte(1);
+}
 on sysvar sysvar::AutoFI::P8Timeout {
   afLog("0x000 TIMEOUT",@this,@sysvar::AutoFI::P8Silence);
 }
