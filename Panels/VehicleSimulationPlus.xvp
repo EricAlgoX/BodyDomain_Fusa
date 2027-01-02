@@ -275,7 +275,7 @@
       <Property Name="Location">16, 83</Property>
       <Property Name="NumberIntDigits">3</Property>
       <Property Name="DecimalPlaces">0</Property>
-      <Property Name="SymbolConfiguration">6;16;MON;;;RawSpeed;1;;;-1;;;;</Property>
+      <Property Name="SymbolConfiguration">5;2;RawTFS;RawEngine;RawEngineStatus;RawVelocity;1;RawBus;CAN1;-1;;;</Property>
     </Object>
     <Object Type="Vector.CANalyzer.Panels.Design.StaticTextControl, Vector.CANalyzer.Panels.CommonControls, Version=13.0.117.0, Culture=neutral, PublicKeyToken=null" Name="StaticTextControl332" Children="Controls" ControlName="StaticTextControl332">
       <Property Name="Name">StaticTextControl332</Property>
